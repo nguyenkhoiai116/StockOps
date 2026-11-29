@@ -20,3 +20,5 @@ logs/
 # Kết quả chạy bộ chấm điểm Kvis (mỗi máy, mỗi model 1 file)
 tests/ai_eval/results-*.json
 Agent.md
+# File cấu hình tạm của công cụ xem thử (mỗi phiên tự tạo, trỏ vào worktree riêng): không commit
+.claude/launch.json
