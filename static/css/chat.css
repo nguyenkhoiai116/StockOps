@@ -32,6 +32,16 @@
 /* Dòng "Đã tra: ..." / "Nguồn: ..." ngay dưới câu trả lời của Kvis */
 .chat-meta { align-self: flex-start; max-width: 84%; margin-top: -4px; padding: 0 4px; font-size: .75rem; color: var(--muted); }
 
+/* Thẻ đề xuất của Kvis: chờ người bấm Xác nhận */
+.chat-card { align-self: stretch; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line-2); border-left: 3px solid var(--warn); border-radius: var(--r-sm); background: var(--card); font-size: .85rem; }
+.chat-card .cc-t { font-weight: 600; }
+.chat-card .cc-r { color: var(--muted); font-size: .78rem; }
+.chat-card .cc-e { color: var(--bad); background: var(--bad-bg); padding: 4px 8px; border-radius: var(--r-xs); font-size: .78rem; }
+.chat-card .cc-b { display: flex; gap: 6px; }
+.chat-card .cc-b .btn { padding: 4px 12px; font-size: .8rem; }
+.chat-card .cc-s.confirmed { color: var(--ok); font-weight: 600; }
+.chat-card .cc-s.rejected { color: var(--muted); }
+
 .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .chat-form input { flex: 1; min-width: 0; }
 

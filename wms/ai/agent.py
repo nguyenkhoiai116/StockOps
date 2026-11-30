@@ -25,16 +25,20 @@ NOTE = "\n\n(Chế độ ảnh chụp số liệu: Kvis trả lời từ bản t
 LAST = "Đã hết số bước tra cứu. Trả lời ngay bằng những gì đã tra được, không gọi thêm tool."
 
 
-def ask(user, text, hist):
+def ask(user, text, hist, page=None, fmt="plain"):
     """Trả lời 1 câu hỏi của user (cần user["id"], ["name"], ["role"]). hist: các tin user/assistant gần nhất.
+    page: ngữ cảnh màn hình người dùng đang mở, vd {"name": "inbound", "po": "PO CONTEXT ..."} (chỉ để hiểu câu hỏi).
+    fmt: "plain" (khung chat nổi) hoặc "markdown" (khung Kvis ở trang Nhập hàng).
     Trả về {reply, model, mode, tools, steps, actions, sources}; lỗi LLM thì ghi log rồi raise LLMError."""
     con = db()
     t0 = time.monotonic()
-    st = {"reply": None, "model": None, "mode": "agent", "steps": 0, "tools": [], "tok_in": 0, "tok_out": 0, "error": None}
+    st = {"reply": None, "model": None, "mode": "agent", "steps": 0, "tools": [], "tok_in": 0, "tok_out": 0, "error": None,
+          "page": page or {}, "fmt": fmt, "sources": [], "ctx": {"user_id": user["id"], "n": 0, "actions": []}}
     with con:
         lock(con)
         cid = con.execute("INSERT INTO chat_logs (ts, user_id, question, mode) VALUES (?,?,?,?)",
                           (now().isoformat(timespec="seconds"), user["id"], text, "agent")).lastrowid
+    st["ctx"]["chat_id"] = cid   # đề xuất (agent_actions) gắn với câu hỏi này
     try:
         if os.getenv("LLM_TOOLS", "1").strip() == "0":
             snap(con, user, text, hist, st)
@@ -49,13 +53,24 @@ def ask(user, text, hist):
         raise
     finally:
         save(con, cid, st, t0)
+        acts = cards(con, st["ctx"]["actions"])
         con.close()
     used = []
     for c in st["tools"]:
         if c["ok"] and TOOLS[c["name"]]["label"] not in used:
             used.append(TOOLS[c["name"]]["label"])
     return {"reply": st["reply"], "model": st["model"], "mode": st["mode"], "tools": used,
-            "steps": st["steps"], "actions": [], "sources": []}
+            "steps": st["steps"], "actions": acts,
+            "sources": st["sources"]}
+
+
+def cards(con, ids):
+    """Thẻ đề xuất {id, kind, summary, reason, status, result} theo danh sách id."""
+    if not ids:
+        return []
+    q = ",".join("?" * len(ids))
+    return [dict(r) for r in con.execute(f"SELECT id, kind, summary, reason, status, result FROM agent_actions "
+                                         f"WHERE id IN ({q}) ORDER BY id", ids)]
 
 
 def step(st, msgs, tools=None):
@@ -79,7 +94,7 @@ def args_of(a):
 
 def loop(con, user, text, hist, st):
     """Cách chính: LLM tự gọi tool, tối đa MAX_STEPS bước."""
-    msgs = [{"role": "system", "content": agent_system(user)}, *hist, {"role": "user", "content": text}]
+    msgs = [{"role": "system", "content": agent_system(user, st["page"], st["fmt"])}, *hist, {"role": "user", "content": text}]
     sp = specs(user["role"])
     for _ in range(MAX_STEPS):
         r = step(st, msgs, sp)
@@ -91,8 +106,13 @@ def loop(con, user, text, hist, st):
         msgs.append({"role": "assistant", "content": r["text"] or None, "tool_calls": r["calls"]})
         for c in r["calls"]:   # model gọi nhiều tool 1 lúc -> trả đủ từng kết quả, đúng id
             f = c.get("function") or {}
-            res = call(con, user, f.get("name") or "", f.get("arguments"))
+            res = call(con, user, f.get("name") or "", f.get("arguments"), st["ctx"])
             st["tools"].append({"name": f.get("name") or "", "args": args_of(f.get("arguments")), "ok": "error" not in res})
+            if f.get("name") == "search_docs" and "error" not in res:   # ghi nguồn tài liệu đã dùng
+                for r in res.get("rows", []):
+                    src = {"doc": r["doc"], "heading": r["heading"]}
+                    if src not in st["sources"]:
+                        st["sources"].append(src)
             msgs.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(res, ensure_ascii=False)})
     r = step(st, [*msgs, {"role": "user", "content": LAST}])
     if not r["text"]:

@@ -10,7 +10,7 @@ Full spec: `./docs/architecture.md` — read before adding any infrastructure.
 - Simulators: separate Flask apps in `sims/` (temp_sim :5101, store_sim :5102), HTTP only
 - ML: scikit-learn HistGradientBoosting + pandas, trained offline in `ml/`, served via joblib
 - Agent: single LLM with tool calling, hand-written loop in `wms/ai/`; LLM called via `requests` to an OpenAI-compatible endpoint (OpenRouter by default) configured by `.env`
-- RAG: local sentence-transformers embeddings stored in SQLite, numpy cosine search
+- RAG: `knowledge/*.md` chunks in SQLite (`doc_chunks`); embeddings via OpenRouter `EMBED_MODEL` through `wms/ai/llm.py` (local sentence-transformers optional) + BM25 hybrid, pure-Python cosine; BM25-only fallback (ADR-026)
 - Realtime: polling every 3–5 s (live zone temperatures: 1 s, ADR-024)
 
 ### Agent Rules

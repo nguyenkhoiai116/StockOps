@@ -434,6 +434,16 @@ StockOps/
 - **Why:** Cập nhật tổng mất khoảng 4 phút (pip + 260 test) cho cả những sửa chỉ 1 dòng CSS.
 - **Tradeoff:** chế độ nhanh không chạy test nghiệp vụ và không sao lưu; sai luật nghiệp vụ có thể lọt lên bản thật. Khi không chắc, dùng Cập nhật tổng.
 
+### ADR-026: Kvis đủ 5 phần AI: RAG, đề xuất hành động, 1 agent, tool phân tích, dự báo ML
+- **Choice:**
+  - RAG: `knowledge/*.md` sinh từ bản quy trình chính thức (`scripts/docx_knowledge.py`, chỉ đọc `rule_doc/`) + tài liệu KPI. Embedding qua API OpenRouter `EMBED_MODEL` (mặc định `baai/bge-m3`) đi qua `wms/ai/llm.py`, kết hợp BM25; lỗi mạng hoặc chưa có chỉ mục thì BM25 thuần Python. Cosine bằng Python thuần, không cần numpy/PyTorch trên máy chủ. `sentence-transformers` cục bộ chỉ là tùy chọn (`requirements-rag.txt`).
+  - Đề xuất: `propose_purchase_request` (phiếu yêu cầu đặt hàng, không tạo PO) và `propose_adjust` chỉ ghi `agent_actions`; người có quyền `agent.act` bấm Xác nhận thì mới chạy `core.create_purchase_request` / `core.do_adjust` trong 1 transaction có `lock(con)`. Migration `021` thêm loại `pr`.
+  - Gộp Kvis Nhập hàng vào Kvis chung: 1 vòng lặp, 1 bộ tool; trang gửi kèm `page` (và PO đang chọn) làm ngữ cảnh, khung Nhập hàng nhận Markdown.
+  - Tool phân tích cho Quản lý kho: OTIF theo tuần, hiệu suất soạn hàng, nhà cung cấp.
+  - Dự báo: `ml/train.py` (HistGradientBoosting, đặc trưng ở `ml/features.py`) chỉ lưu model khi thắng seasonal-naive trên 28 ngày cuối; `get_forecast` dùng model nếu có, không thì dự báo thống kê của `storage_ai`.
+- **Why:** người dùng yêu cầu làm 5 đề xuất của báo cáo AI 30/11 và cho phép dùng thêm API OpenRouter, ưu tiên tốc độ. Embedding qua API nhanh và không bắt bản thật cài PyTorch (~2 GB).
+- **Tradeoff:** RAG phụ thuộc mạng cho chất lượng tốt nhất (vẫn chạy được khi mất mạng nhờ BM25). Nội dung tài liệu quy trình được gửi tới OpenRouter để tạo embedding. Model ML (`ml/models/`) không commit, mỗi máy tự huấn luyện sau khi cài `requirements-ml.txt`. Không dùng LangChain: vòng lặp tự viết đã đủ.
+
 ## Lộ trình triển khai (các bước)
 
 Mỗi phase có **tiêu chí xong** — chưa đạt thì không sang phase sau.
@@ -519,6 +529,7 @@ Thứ tự đã đổi (chủ dự án chốt 2026-11-26): Phase 0 xong → **nh
 | 2026-11-29 | Nhiệt độ sống, mất tín hiệu thì ổn định | ADR-024; temp_sim 4 nhịp/giây, tốc độ x1/x10/x30/x60/x120/x600/x3600, trang cập nhật tại chỗ; `core.SEEN/GONE/settle`, `GET /api/climate`, `static/js/climate.js`, cảnh báo `signal:SENSOR` |
 | 2026-11-30 | Đổi model Kvis sang `deepseek/deepseek-v4.1-flash` | Chấm thật `scripts/eval_agent.py` 20 câu (15 câu có đáp án): deepseek-v4.1-flash 14/15, trung vị 3,8 s; gemini-4-hydrogen 14/15, 6,4 s; claude-sonnet-5.5 13/15, 5,4 s; gpt-6-luna 13/15, 5,4 s; claude-haiku-5.5 12/15, 4,1 s. Chọn bản đúng nhiều nhất và nhanh nhất. Đổi mặc định trong `wms/ai/llm.py`, `.env.example`, README; `INBOUND_MODEL`, `VISION_MODEL` giữ nguyên |
 | 2026-11-30 | Cập nhật nhanh cho bản chạy thật | ADR-025; `capnhatnhanh.bat` → `capnhat.ps1 -Quick`; `capnhat.bat` là Cập nhật tổng |
+| 2026-11-30 | Kvis: RAG, đề xuất xác nhận, gộp 1 agent, tool phân tích, dự báo ML | ADR-026; `wms/ai/rag.py`, `actions.py`, `forecast.py`, `llm.embed`; `knowledge/`, `ml/`; migration `021_agent_actions_pr`; `/api/agent/actions*`, quyền `agent.act`; bỏ `wms/ai/inbound.py` |
 
 ---
 To update, run `/planfirst` again.

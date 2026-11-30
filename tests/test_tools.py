@@ -40,8 +40,15 @@ class ToolsTest(unittest.TestCase):
         return tools.call(self.con, user, name, args)
 
     def test_moi_tool_chay_duoc(self):
+        # Tool bắt buộc tham số thì gọi kèm tham số mẫu; get_po_detail không có PO trong DB thử -> lỗi "không tìm thấy"
+        mau = {"search_docs": {"query": "nhiệt độ kho mát vượt ngưỡng"}, "get_po_detail": {"po_no": "PO-KHONG-CO"},
+               "propose_purchase_request": {"sku": "SKU-T", "qty": 20, "reason": "dưới tồn an toàn"},
+               "propose_adjust": {"batch_no": "T-25", "delta": -1, "reason": "kiểm kê thiếu"}}
         for name in tools.TOOLS:
-            r = self.call(name)
+            r = tools.call(self.con, {**ADMIN, "id": 1}, name, json.dumps(mau.get(name, {})))
+            if name == "get_po_detail":
+                self.assertIn("Không tìm thấy PO", r["error"])
+                continue
             self.assertNotIn("error", r, name)
             json.dumps(r, ensure_ascii=False)
 
