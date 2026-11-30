@@ -190,7 +190,7 @@ TOOLS = {
                          "ngày dự kiến đến, trạng thái, số đạt, số hỏng khi nhận."),
     "get_reorder": dict(perm="dash.view", label="Gợi ý đặt hàng", fn=t_reorder, params={},
                         desc="SKU dưới tồn an toàn kèm số thùng đang chờ trong PO và số thùng nên đặt thêm "
-                             "(qty = 0 nghĩa là PO đang chờ đã đủ bù). Dùng khi được hỏi nên nhập gì."),
+                             "(qty = 0 nghĩa là hàng đang về (PO chờ nhận + lô chờ xếp kệ) đã đủ bù). Dùng khi được hỏi nên nhập gì."),
 }
 
 

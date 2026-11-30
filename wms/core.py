@@ -215,6 +215,8 @@ def do_receive(con, po_id, no, exp, ok, dmg, temp=None, why=""):
     if exp <= day():
         raise ValueError("Hạn dùng phải sau hôm nay (không nhận hàng hết hạn, hãy lập biên bản Từ chối tại Dock)")
     po = open_po(con, po_id)
+    if po["plan_status"] == "discrepancy":   # đang treo lệch: chỉ Nhóm 2 được chốt nhận, không nhận thẳng
+        raise ValueError("PO này đang treo cảnh báo lệch đối chiếu, chờ Nhóm 2 (Lưu kho) ra quyết định xử lý")
     check_temp(po["storage"], temp)
     check_receiving_cap(con, po["storage"], ok)
     q = "quarantine" if po["need_qc"] or po["qc"] else "ok"
@@ -434,6 +436,8 @@ def resolve_po_discrepancy(con, did, decision, final_qty=None, note=""):
     ok_qty = disc["actual_qty"] if final_qty is None else final_qty
     if ok_qty <= 0:
         raise ValueError("Số lượng chấp nhận nhập phải lớn hơn 0 (muốn trả hết cả chuyến hãy chọn Từ chối nhận toàn bộ)")
+    if ok_qty > disc["actual_qty"]:   # không nhận nhiều hơn số hàng đạt thực giao, tránh tồn ảo
+        raise ValueError(f"Số lượng chốt nhận ({ok_qty}) vượt số thực giao đạt ({disc['actual_qty']} thùng)")
     if decision == "accept_actual" and disc["actual_exp"] <= day():
         raise ValueError("Lô hàng đã hết hạn sử dụng — không được nhận vào tồn thường, hãy chọn Từ chối trả NCC hoặc Nhận vào Khu Cách ly")
     if decision == "accept_actual":

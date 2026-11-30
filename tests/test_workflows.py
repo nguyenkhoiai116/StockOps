@@ -326,6 +326,45 @@ class InboundTest(Base):
         self.assertEqual(self.val("SELECT status FROM pos WHERE id=?", (p_rej,)), "rejected")
         self.ledger_ok()
 
+    def test_po_dang_lech_khong_nhan_thang_duoc(self):
+        """PO đang treo lệch chờ Nhóm 2 thì gọi thẳng /receive phải bị chặn, không tạo lô."""
+        inb = self.login("nhap01")
+        p = self.po(inb, self.dry, 60)
+        self.assertFalse(inb.post(f"/api/pos/{p}/reconcile", json={
+            "batch_no": "L-BYP", "exp": day(200), "qty": 40}).get_json()["matched"])
+        r = inb.post(f"/api/pos/{p}/receive", json={"batch_no": "L-BYP", "exp": day(200), "qty": 60})
+        self.assertEqual(r.status_code, 400, r.get_json())
+        self.assertEqual(self.val("SELECT COUNT(*) FROM batches WHERE batch_no='L-BYP'"), 0)
+        self.assertEqual(self.val("SELECT status FROM pos WHERE id=?", (p,)), "pending")
+
+    def test_chot_lech_khong_vuot_so_thuc_giao(self):
+        """Nhóm 2 chỉ được chốt nhận tối đa bằng số thực giao đạt, không tạo tồn ảo."""
+        inb, luu = self.login("nhap01"), self.login("luu01")
+        p = self.po(inb, self.dry, 60)
+        d = inb.post(f"/api/pos/{p}/reconcile", json={"batch_no": "L-OVR", "exp": day(200), "qty": 40}).get_json()
+        url = f"/api/storage/discrepancies/{d['disc_id']}/resolve"
+        r = luu.post(url, json={"decision": "accept_actual", "final_qty": 500})
+        self.assertEqual(r.status_code, 400, r.get_json())
+        self.assertEqual(self.val("SELECT COUNT(*) FROM batches WHERE batch_no='L-OVR'"), 0)
+        r = luu.post(url, json={"decision": "accept_actual", "final_qty": 35})
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.assertEqual(self.val("SELECT qty FROM batches WHERE batch_no='L-OVR'"), 35)
+        self.ledger_ok()
+
+    def test_hang_cho_xep_ke_van_tinh_vao_ton_vi_the(self):
+        """Lô đã nhận nhưng chưa xếp kệ vẫn tính là hàng đang về: nhận xong không làm tăng gợi ý đặt hàng."""
+        inb = self.login("nhap01")
+        p = self.po(inb, self.dry, 50)
+
+        def goi_y():
+            return next((r for r in core.reorder(self.con) if r["sku"] == "SKU-WD"), {"qty": 0, "pending": 0})
+        before = goi_y()
+        self.assertTrue(inb.post(f"/api/pos/{p}/reconcile", json={
+            "batch_no": "L-INC", "exp": day(200), "qty": 50}).get_json()["matched"])
+        after = goi_y()
+        self.assertEqual(after["pending"], before["pending"])
+        self.assertEqual(after["qty"], before["qty"])
+
 
 class QuyDinhQuanLyTest(Base):
     """Quy định phân quyền Kho ↔ Mua hàng: Nhóm 2 chỉ lập Phiếu Yêu cầu Đặt hàng (không tạo PO); Quản lý kho duyệt phiếu chuyển Bộ phận Mua hàng."""

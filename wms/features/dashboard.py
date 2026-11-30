@@ -25,7 +25,7 @@ def _role_tips(con, role, al):
             tips.append({"title": "[Lưu kho] Có lô đã hết hạn cần xử lý", "detail": "Vào Tồn kho → tab «Hàng chậm bán & sắp hết hạn» hoặc «Kiểm kê» để lập biên bản hủy lô."})
         for r in reorder(con):   # khẩn nhất trước; cùng công thức ROP với trang Tồn kho và Kvis (core.reorder)
             if r["qty"]:
-                wait = f", PO đang chờ {r['pending']}" if r["pending"] else ""
+                wait = f", hàng đang về {r['pending']}" if r["pending"] else ""
                 tips.append({"title": f"[Lưu kho] Nên nhập thêm {r['sku']}",
                              "detail": f"{r['alert']}: khả dụng {r['av']}, điểm đặt hàng (ROP) {r['rop']}{wait}. Gợi ý đặt {r['qty']} thùng — lập Phiếu yêu cầu đặt hàng gửi Bộ phận Mua hàng."})
                 break

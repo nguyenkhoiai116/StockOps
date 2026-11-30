@@ -353,7 +353,14 @@ def demand_and_replenishment(con, params=None):
     for r in rows(con, "SELECT product_id, substr(ts,1,10) AS d, SUM(ABS(qty)) AS q FROM txs WHERE kind='OUT' AND substr(ts,1,10)>=? GROUP BY product_id, d", (days[0],)):
         out_map[r["product_id"]][r["d"]] += r["q"]
 
-    in_po = {r["product_id"]: r["q"] for r in rows(con, "SELECT product_id, COALESCE(SUM(qty),0) AS q FROM pos WHERE status='pending' GROUP BY product_id")}
+    # Hàng đang về = PO chờ nhận + lô đã nhận tại Dock nhưng chưa xếp kệ (chưa tính vào khả dụng, sắp có)
+    in_po = {r["product_id"]: r["q"] for r in rows(con, """
+        SELECT product_id, SUM(q) AS q FROM (
+          SELECT product_id, qty AS q FROM pos WHERE status='pending'
+          UNION ALL
+          SELECT product_id, qty - reserved FROM batches
+          WHERE zone IS NULL AND qty > 0 AND q_status='ok' AND exp >= ?
+        ) GROUP BY product_id""", (day(),))}
     res_map = {r["product_id"]: r["q"] for r in rows(con, "SELECT product_id, COALESCE(SUM(reserved),0) AS q FROM batches GROUP BY product_id")}
     fefo_map = {r["id"]: (r["fefo"] if r["fefo"] is not None else 45) for r in rows(con, "SELECT id, fefo FROM products")}
     z_free = {}
