@@ -24,6 +24,7 @@ Tên người là giả. Tài khoản mẫu không có mật khẩu sẵn; đặ
 | Xem nhiệt độ sống ở thanh bên (1 giây/lần, ADR-024) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Nhận cảnh báo nổi, xem cảnh báo ở thanh bên | ✓ |  | ✓ |  |  |
 | Hỏi trợ lý Kvis | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Xác nhận đề xuất của Kvis (phiếu yêu cầu đặt hàng, điều chỉnh tồn) | ✓ |  | ✓ |  |  |
 | Chat nội bộ và xem nhật ký thao tác liên phòng ban | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Xem danh mục SKU | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Thêm, xóa SKU | ✓ |  |  |  |  |
