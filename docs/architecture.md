@@ -429,6 +429,11 @@ StockOps/
 - **Tradeoff:** ghi database trong API GET (chỉ khi có khu vừa mất tín hiệu, transaction riêng có `lock`). Khu chưa từng có số trong lần chạy này giữ nguyên số trong database: khởi động lại StockOps khi temp_sim đang tắt thì số cuối còn đó tới khi temp_sim gửi lại. Cảm biến thật chết sẽ bị thay bằng giá trị ổn định, chỉ còn cảnh báo "mất tín hiệu" mức vừa: chấp nhận cho mô phỏng, phải xét lại khi có cảm biến thật. Độ ẩm giữ số cuối.
 - **Revisit when:** có cảm biến thật (mất tín hiệu nên là cảnh báo cao, không thay bằng giá trị ổn định), có bảng `sensor_readings` (lưu lúc nhận số đo để không mất sau khi khởi động lại), hoặc > 10 người mở cùng lúc (cân nhắc SSE).
 
+### ADR-025: Cập nhật nhanh `capnhatnhanh.bat` cho thay đổi giao diện / chức năng
+- **Choice:** `capnhat.ps1 -Quick`. Xét các file đổi giữa commit cũ và mới: có migration, `requirements.txt`, `data/`, `seed.py`, `csvdb.py`, `app.py`, `server.py`, `sims/`, `.env.example` hoặc file cập nhật thì lùi lại và bảo dùng Cập nhật tổng (`capnhat.bat`); chỉ đổi `static/`/tài liệu thì không khởi động lại (Flask đọc file tĩnh từ đĩa, không đặt max-age); có đổi Python thì chạy `tests.test_roles` + `tests.test_rules` (~10 giây) rồi khởi động lại, lỗi thì lùi.
+- **Why:** Cập nhật tổng mất khoảng 4 phút (pip + 260 test) cho cả những sửa chỉ 1 dòng CSS.
+- **Tradeoff:** chế độ nhanh không chạy test nghiệp vụ và không sao lưu; sai luật nghiệp vụ có thể lọt lên bản thật. Khi không chắc, dùng Cập nhật tổng.
+
 ## Lộ trình triển khai (các bước)
 
 Mỗi phase có **tiêu chí xong** — chưa đạt thì không sang phase sau.
@@ -513,6 +518,7 @@ Thứ tự đã đổi (chủ dự án chốt 2026-11-26): Phase 0 xong → **nh
 | 2026-11-29 | Gộp PR #2 (kvis-a1) và PR #1 (quy trình vận hành) vào nhánh `tich-hop-pr` | ADR-023; migration `011_ops_workflows`, `012_dock_reject`; `wms/xlsx.py`, `storage_ai.py`, `outbound_ai.py`, `features/collab.py`, trang Phối hợp; `data/customers.csv` + cột mới ở `sos`, `pos`, `vehicles`; `tests/test_workflows.py` viết lại không phụ thuộc dữ liệu mẫu; `test_so_migration_lien_mach` |
 | 2026-11-29 | Nhiệt độ sống, mất tín hiệu thì ổn định | ADR-024; temp_sim 4 nhịp/giây, tốc độ x1/x10/x30/x60/x120/x600/x3600, trang cập nhật tại chỗ; `core.SEEN/GONE/settle`, `GET /api/climate`, `static/js/climate.js`, cảnh báo `signal:SENSOR` |
 | 2026-11-30 | Đổi model Kvis sang `deepseek/deepseek-v4.1-flash` | Chấm thật `scripts/eval_agent.py` 20 câu (15 câu có đáp án): deepseek-v4.1-flash 14/15, trung vị 3,8 s; gemini-4-hydrogen 14/15, 6,4 s; claude-sonnet-5.5 13/15, 5,4 s; gpt-6-luna 13/15, 5,4 s; claude-haiku-5.5 12/15, 4,1 s. Chọn bản đúng nhiều nhất và nhanh nhất. Đổi mặc định trong `wms/ai/llm.py`, `.env.example`, README; `INBOUND_MODEL`, `VISION_MODEL` giữ nguyên |
+| 2026-11-30 | Cập nhật nhanh cho bản chạy thật | ADR-025; `capnhatnhanh.bat` → `capnhat.ps1 -Quick`; `capnhat.bat` là Cập nhật tổng |
 
 ---
 To update, run `/planfirst` again.

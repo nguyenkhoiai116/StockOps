@@ -123,7 +123,12 @@ Sửa code ở thư mục dev **không** làm đổi web đang chạy. Muốn đ
 
 1. Sửa và thử ở thư mục dev, `python -m unittest discover tests` phải pass.
 2. Commit, rồi gộp vào nhánh `main`.
-3. Trong `E:\StockOps-live`, bấm đúp **`capnhat.bat`** (không cần Admin). Script lấy code `main` → cài thư viện → chạy test → sao lưu `wms.db` → khởi động lại server (gián đoạn vài giây) → kiểm tra. Server mới không lên thì tự lùi về code cũ.
+3. Trong `E:\StockOps-live`, bấm đúp **`capnhat.bat`** (không cần Admin). Script lấy code `main` → cài thư viện → chạy test → sao lưu `wms.db` → khởi động lại server (gián đoạn vài giây) → kiểm tra. Server mới không lên thì tự lùi về code cũ. Đây là **Cập nhật tổng**, dùng khi có migration, thư viện mới, dữ liệu mẫu, hoặc khi không chắc.
+
+   **Cập nhật nhanh** cho sửa giao diện (UI/UX), thêm/xóa chức năng: bấm đúp **`capnhatnhanh.bat`**.
+   - Chỉ đổi `static/` hoặc tài liệu: lấy code là xong, **không khởi động lại**; người dùng bấm F5 là thấy.
+   - Có đổi code Python: kiểm nhanh khoảng 10 giây (app khởi động được, mọi API có quyền, khối ghi có khóa) → khởi động lại → kiểm tra; lỗi thì tự lùi.
+   - Bản mới có `wms/migrations/`, `requirements.txt`, `data/`, `seed.py`, `csvdb.py`, `app.py`, `server.py`, `sims/`, `.env.example` hoặc chính các file cập nhật: tự lùi lại, không đụng server, báo dùng `capnhat.bat`.
 
 - Chỉ khởi động lại (vd sau khi sửa `E:\StockOps-live\.env`): `capnhat.bat -Restart`.
 - Log server: `E:\StockOps-live\logs\server.log`. Sao lưu tự động 23:00 mỗi tối: `E:\StockOps-live\backups\`.
