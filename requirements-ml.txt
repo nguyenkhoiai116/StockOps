@@ -1,5 +1,6 @@
-# Dự báo nhu cầu bằng máy học (ml/train.py, wms/ai/forecast.py). Không bắt buộc: thiếu thì Kvis dùng dự báo thống kê.
-# Cài: pip install -r requirements-ml.txt   rồi huấn luyện: python -m ml.train
+# Du bao nhu cau bang may hoc (ml/train.py, wms/ai/forecast.py). Khong bat buoc: thieu thi Kvis dung du bao thong ke.
+# Cai: pip install -r requirements-ml.txt   roi huan luyen: python -m ml.train (can >= 84 ngay lich su xuat kho)
+# Chu thich KHONG dau: pip tren Windows doc file theo bang ma he thong, chu co dau lam pip bao loi.
 numpy==2.2.6
 pandas==2.2.3
 scikit-learn==1.5.2

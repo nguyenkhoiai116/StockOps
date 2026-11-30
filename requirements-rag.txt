@@ -1,3 +1,4 @@
-# Embedding CỤC BỘ cho RAG (không bắt buộc). Mặc định RAG dùng API embedding của OpenRouter (EMBED_MODEL=baai/bge-m3)
-# và tự lui về BM25 thuần Python, nên máy chủ KHÔNG cần cài file này. Chỉ cài khi muốn chạy offline hoàn toàn (kéo theo PyTorch).
+# Embedding CUC BO cho RAG (khong bat buoc). Mac dinh RAG dung API embedding cua OpenRouter (EMBED_MODEL=baai/bge-m3)
+# va tu lui ve BM25 thuan Python, nen may chu KHONG can cai file nay. Chi cai khi muon chay offline (keo theo PyTorch).
+# Chu thich KHONG dau: pip tren Windows doc file theo bang ma he thong.
 sentence-transformers==3.3.1
