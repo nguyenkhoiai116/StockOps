@@ -1,0 +1,502 @@
+[
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "StockOps là gì?",
+    "answer": "StockOps là hệ thống quản lý kho theo lô và hạn dùng, kết nối nhập hàng, lưu kho, soạn hàng, giao hàng, cảnh báo và báo cáo trong một giao diện."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "StockOps phù hợp với ai?",
+    "answer": "Hệ thống dành cho quản trị viên, nhân viên nhập kho, lưu kho, soạn hàng và xuất kho; mỗi vai trò được nhìn thấy đúng phần việc của mình."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Tôi đăng nhập StockOps ở đâu?",
+    "answer": "Mở địa chỉ StockOps do quản trị viên cung cấp, nhập tài khoản và mật khẩu, rồi chọn Đăng nhập. Không chia sẻ thông tin đăng nhập cho người khác."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Sau khi đăng nhập tôi nên làm gì?",
+    "answer": "Bắt đầu ở Trang chính, đọc cảnh báo đang mở, sau đó chọn nhóm chức năng phù hợp: Nhập và lưu kho, Xuất kho, Phối hợp hoặc Thông tin."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Vì sao tôi không nhìn thấy tất cả các trang?",
+    "answer": "StockOps ẩn trang và nút ngoài quyền được cấp. Đây là thiết kế bảo mật theo vai trò, không phải lỗi giao diện."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Tôi đổi mật khẩu ở đâu?",
+    "answer": "Bấm vào tên tài khoản ở thanh bên, chọn đổi mật khẩu và hoàn thành biểu mẫu. Mật khẩu mới không nên trùng mật khẩu cũ."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Quên mật khẩu thì làm thế nào?",
+    "answer": "Liên hệ quản trị viên để được đặt lại mật khẩu. Không gửi mật khẩu qua chat nội bộ, email nhóm hoặc tài liệu chung."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Có thể dùng StockOps trên điện thoại không?",
+    "answer": "Có thể mở trên trình duyệt điện thoại; thanh menu sẽ thu gọn thành nút mở menu. Với thao tác bảng dài, màn hình máy tính sẽ dễ dùng hơn."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Tôi có thể mở StockOps trên nhiều máy không?",
+    "answer": "Có, nếu các máy cùng được cấp quyền truy cập máy chủ hoặc mạng LAN. Mỗi người nên dùng tài khoản riêng để nhật ký thao tác chính xác."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Dữ liệu trên Trang chính lấy từ đâu?",
+    "answer": "Các chỉ số được đọc từ cơ sở dữ liệu StockOps và các tool nghiệp vụ; giao diện không tự bịa hoặc lưu một bản tồn kho riêng."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Tại sao phải tải lại trang?",
+    "answer": "Một số trang tự làm mới theo chu kỳ. Khi mạng chập chờn hoặc phiên đăng nhập thay đổi, tải lại trang giúp lấy lại trạng thái mới nhất."
+  },
+  {
+    "category": "Bắt đầu sử dụng",
+    "question": "Làm sao biết thao tác đã được lưu?",
+    "answer": "Hãy chờ thông báo thành công trên màn hình và kiểm tra lại dòng dữ liệu. Nếu có lỗi, StockOps hiển thị thông báo đỏ và không coi thao tác là hoàn tất."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "PO là gì?",
+    "answer": "PO là đơn mua hàng, dùng để ghi nhận kế hoạch hàng sẽ nhận từ nhà cung cấp."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Ai được tạo PO?",
+    "answer": "Quyền tạo PO thuộc quản trị viên và nhân viên nhập kho theo phân quyền hiện tại."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Có thể nhập PO từ Excel hoặc CSV không?",
+    "answer": "Có. Dùng chức năng tải file tại trang Nhập hàng và kiểm tra bản xem trước trước khi xác nhận."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Vì sao file PO bị từ chối?",
+    "answer": "Thường do thiếu cột bắt buộc, mã SKU không tồn tại, số lượng không hợp lệ hoặc định dạng ngày không đúng. Sửa file rồi tải lại."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "ASN dùng để làm gì?",
+    "answer": "ASN là thông tin báo trước chuyến hàng, giúp kho chuẩn bị khu vực, thời gian nhận và hồ sơ đi kèm."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Thẻ cổng dùng để làm gì?",
+    "answer": "Thẻ cổng xác định chuyến xe và PO khi xe đến kho, giúp tránh nhận nhầm hàng hoặc nhầm nhà cung cấp."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Hàng đến kho nhưng chưa kiểm tra thì có tăng tồn không?",
+    "answer": "Không. Hàng chỉ tăng tồn khả dụng sau khi quy trình nhận và kiểm tra hoàn tất."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Nếu số lượng thực tế khác PO thì làm gì?",
+    "answer": "Ghi nhận số lượng thực tế, lập đối chiếu lệch và chờ xử lý theo quy trình. Không tự sửa số liệu chứng từ để làm cho khớp."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Nếu hàng bị hỏng hoặc không đạt QC thì sao?",
+    "answer": "Đưa hàng vào trạng thái cách ly hoặc từ chối theo hướng dẫn của kho; không đưa hàng chưa đạt vào tồn khả dụng."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Có thể nhận một phần PO không?",
+    "answer": "Có, nếu quy trình và quyền của bạn cho phép. Phần đã nhận và phần còn thiếu phải được ghi nhận riêng để đối chiếu."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Hàng đang về có được tính vào tồn không?",
+    "answer": "Không. Hàng đang về chỉ là số liệu tham khảo; tồn kho chỉ tăng sau khi nhận hoàn tất."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Làm sao biết PO đang ở bước nào?",
+    "answer": "Theo dõi trạng thái PO và các bước trong bàn làm việc Nhập hàng; mỗi bước hoàn thành sẽ cập nhật trên hồ sơ."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Có thể nhận trùng một PO không?",
+    "answer": "Không. Hệ thống khóa thao tác ghi và kiểm tra trạng thái để ngăn nhận trùng khi nhiều người bấm đồng thời."
+  },
+  {
+    "category": "Nhập hàng",
+    "question": "Ai xử lý khi PO có chênh lệch?",
+    "answer": "Nhân viên nhập kho ghi nhận thực tế; người có quyền đối chiếu hoặc quản lý xử lý theo mức lệch và chứng từ liên quan."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Vì sao StockOps quản lý theo lô?",
+    "answer": "Quản lý theo lô giúp truy xuất nguồn hàng, theo dõi hạn dùng, kiểm soát chất lượng và chọn đúng hàng khi xuất."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "FEFO là gì?",
+    "answer": "FEFO là xuất lô có hạn sử dụng gần nhất trước, giúp giảm hàng quá hạn."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "StockOps có tự chọn lô FEFO không?",
+    "answer": "Có, khi nghiệp vụ soạn hàng sử dụng danh sách lô hợp lệ và ưu tiên hạn dùng gần nhất."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Nếu hai lô có cùng hạn dùng thì sao?",
+    "answer": "Hệ thống tiếp tục dùng thứ tự ổn định theo dữ liệu lô; nhân viên vẫn cần kiểm tra vị trí và tình trạng thực tế."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Hàng cận date được nhận biết thế nào?",
+    "answer": "Hệ thống gắn nhãn Cận date theo ngưỡng cấu hình và đưa vào cảnh báo hoặc báo cáo liên quan."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Hàng hết hạn có được xuất không?",
+    "answer": "Không nên xuất hàng hết hạn. Hãy cách ly, báo lưu kho và xử lý theo quy trình hủy hoặc trả hàng."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Vị trí kho được hiển thị như thế nào?",
+    "answer": "Vị trí thường gồm khu, dãy, ô và tầng; mã hiển thị trên thẻ lô và các màn hình tồn kho."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Putaway là gì?",
+    "answer": "Putaway là thao tác đưa hàng đã nhận vào vị trí lưu kho phù hợp và ghi nhận vị trí đó trên hệ thống."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Tôi có được đổi vị trí lô không?",
+    "answer": "Chỉ người có quyền điều chỉnh hoặc lưu kho mới được thực hiện. Mọi thay đổi cần ghi đúng vị trí thực tế."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Vì sao không thể điều chỉnh tồn âm?",
+    "answer": "Đây là luật bảo vệ dữ liệu: hệ thống không cho tồn kho xuống dưới 0 để tránh sai lệch dây chuyền."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Khi kiểm kê lệch thì phải làm gì?",
+    "answer": "Kiểm đếm lại, ghi nguyên nhân có thể xảy ra và gửi phiếu kiểm kê theo quy trình; không tự sửa trực tiếp ngoài luồng."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Chất lượng lô có thể bị cách ly không?",
+    "answer": "Có. Lô có vấn đề chất lượng nên được chuyển sang trạng thái cách ly để không bị chọn nhầm khi soạn hàng."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Làm sao xem hàng sắp hết hạn?",
+    "answer": "Mở trang tồn kho hoặc cảnh báo, lọc theo nhãn Cận date và Hết hạn để xem danh sách lô cần xử lý."
+  },
+  {
+    "category": "Lô, hạn dùng và lưu kho",
+    "question": "Sức chứa khu kho được tính thế nào?",
+    "answer": "Sức chứa được tính từ số lượng đang chứa so với sức chứa cấu hình của khu, hiển thị theo phần trăm."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "SO là gì?",
+    "answer": "SO là đơn bán, chứa yêu cầu xuất hàng cho khách hoặc cửa hàng."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Ai được tạo SO?",
+    "answer": "Quyền tạo đơn bán thuộc quản trị viên và nhân viên xuất kho theo phân quyền."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Một SO đi qua những bước nào?",
+    "answer": "Thông thường là Mới, Đã soạn, Đang giao, Đã giao hoặc Đã hủy; từng bước có thao tác và quyền riêng."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Vì sao SO không đủ hàng để soạn?",
+    "answer": "Có thể do tồn khả dụng không đủ, lô bị cách ly, hàng hết hạn hoặc hàng đang bị giữ cho đơn khác."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Có được xuất quá số lượng tồn không?",
+    "answer": "Không. Hệ thống chặn tồn âm và yêu cầu xử lý lại số lượng hoặc nguồn hàng."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Pick list là gì?",
+    "answer": "Pick list là danh sách nhiệm vụ soạn hàng, chỉ rõ SKU, số lượng, lô và vị trí cần lấy."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Tại sao cần quét hoặc xác nhận tại vị trí?",
+    "answer": "Bước xác nhận giúp giảm lấy nhầm SKU, nhầm vị trí và nhầm số lượng trước khi đóng gói."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Có thể hủy SO sau khi đã giao không?",
+    "answer": "Không theo luồng hủy đơn thông thường. Sau khi giao cần dùng quy trình trả hàng hoặc xử lý hậu giao phù hợp."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Khi nào đơn được coi là đã giao?",
+    "answer": "Đơn chỉ được coi là đã giao sau khi người có quyền xác nhận giao hàng hoặc e-POD theo quy trình."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Đơn giao trễ được theo dõi ở đâu?",
+    "answer": "Theo dõi tại bảng xuất hàng, chỉ số SLA hoặc cảnh báo giao vận tùy quyền của tài khoản."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Khi xe có sự cố nhiệt độ thì sao?",
+    "answer": "Tạm dừng hoặc báo cảnh báo theo quy trình an toàn, kiểm tra hàng và chỉ tiếp tục khi người phụ trách cho phép."
+  },
+  {
+    "category": "Xuất hàng và giao hàng",
+    "question": "Có thể in chứng từ xuất hàng không?",
+    "answer": "Các màn hình có nút in hoặc xuất dữ liệu sẽ hiển thị theo quyền; hãy kiểm tra lại chứng từ trước khi ký hoặc gửi."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Dashboard hiển thị những gì?",
+    "answer": "Dashboard tóm tắt KPI, cảnh báo, tồn kho và tình trạng vận hành để người quản lý nhìn nhanh toàn kho."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "KPI OTIF là gì?",
+    "answer": "OTIF là tỷ lệ đơn được giao đúng hạn và đầy đủ theo kỳ báo cáo."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Tỷ lệ đáp ứng là gì?",
+    "answer": "Tỷ lệ đáp ứng phản ánh mức độ các đơn bán được cung cấp đủ hàng so với tổng số đơn trong kỳ."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Sức chứa kho hiển thị theo phần trăm nghĩa là gì?",
+    "answer": "Đó là tỷ lệ lượng hàng đang chứa so với sức chứa tối đa được cấu hình."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Giá trị hàng hết hạn là gì?",
+    "answer": "Đây là giá trị ước tính của hàng đã hết hạn, dùng để nhận biết rủi ro tổn thất cần xử lý."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Có thể đổi kỳ báo cáo không?",
+    "answer": "Có. Trang Phân tích cho phép chọn các kỳ như 7 ngày, 30 ngày hoặc tháng hiện tại tùy phiên bản."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Tại sao KPI thay đổi sau khi tôi cập nhật đơn?",
+    "answer": "KPI được tính lại từ dữ liệu giao dịch mới; thay đổi là bình thường nếu giao dịch đã làm thay đổi trạng thái hoặc số lượng."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Có thể xuất tồn kho ra CSV không?",
+    "answer": "Người có quyền xuất tồn kho có thể dùng nút Xuất CSV trên trang Phân tích hoặc tồn kho."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Tôi nên xem cảnh báo ở đâu?",
+    "answer": "Cảnh báo quan trọng xuất hiện ở thanh bên và có thể hiện dạng thông báo nổi; mở phần cảnh báo để xem chi tiết."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Cảnh báo đã hết lỗi có tự mất không?",
+    "answer": "Các cảnh báo được lấy lại theo trạng thái hiện tại; khi điều kiện không còn, cảnh báo sẽ không còn trong danh sách đang mở."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Vì sao số liệu báo cáo không giống file Excel cũ?",
+    "answer": "StockOps dùng dữ liệu giao dịch trong hệ thống làm nguồn sự thật. Cần đối chiếu kỳ, bộ lọc và thời điểm cập nhật trước khi kết luận lệch."
+  },
+  {
+    "category": "Dashboard, KPI và báo cáo",
+    "question": "Có thể xem báo cáo theo SKU không?",
+    "answer": "Có. Trang Phân tích và Tồn kho cung cấp các phân tích theo SKU hoặc nhóm hàng tùy quyền."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Ô nhiệt độ trên thanh bên cập nhật bao lâu một lần?",
+    "answer": "Nhiệt độ sống được cập nhật khoảng mỗi giây để phát hiện sớm thay đổi bất thường."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Kho mát vượt ngưỡng thì làm gì?",
+    "answer": "Kiểm tra thiết bị và khu kho ngay, báo người phụ trách, đồng thời thực hiện quy trình xử lý nhiệt độ của kho."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Cảnh báo sắp vượt ngưỡng nghĩa là gì?",
+    "answer": "Đó là cảnh báo xu hướng hiện tại cho thấy khu kho có thể vượt giới hạn trong thời gian ngắn nếu không xử lý."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Vì sao nhiệt độ về mức ổn định khi cảm biến mất tín hiệu?",
+    "answer": "Hệ thống dùng giá trị ổn định tạm thời để tránh giữ mãi số cũ, đồng thời phát cảnh báo mất tín hiệu để người vận hành kiểm tra."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Cảm biến mất tín hiệu có nghĩa là nhiệt độ thật đã ổn định không?",
+    "answer": "Không. Đây chỉ là giá trị thay thế trên giao diện; cần kiểm tra cảm biến hoặc đo thực tế trước khi kết luận."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Tôi có thể tắt cảnh báo nhiệt độ không?",
+    "answer": "Không nên tắt để che lỗi. Hãy xử lý nguyên nhân và chỉ xác nhận theo quyền, quy trình của kho."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Cảnh báo mức cao nổi trong bao lâu?",
+    "answer": "Thông báo nổi chỉ hiển thị trong thời gian ngắn để không che màn hình; cảnh báo vẫn có thể được xem lại ở thanh bên."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Nhiệt độ nào được coi là bất thường?",
+    "answer": "Ngưỡng phụ thuộc khu kho và cấu hình bảo quản. Hãy xem mức cảnh báo do hệ thống hiển thị thay vì tự áp một ngưỡng chung."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Có thể xem khu nào đang có vấn đề không?",
+    "answer": "Có. Mỗi cảnh báo ghi rõ khu và loại vấn đề; bấm vào cảnh báo để xem phần chi tiết liên quan."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Mất mạng có làm mất số nhiệt độ không?",
+    "answer": "Giao diện có thể giữ số cuối trong thời gian ngắn, nhưng cần kiểm tra trạng thái tín hiệu để phân biệt số mới và số cũ."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Ai được xem cảnh báo nổi?",
+    "answer": "Quyền cảnh báo hiện dành cho quản trị viên và vai trò lưu kho; các vai trò khác vẫn có thể báo sự cố theo quy trình nội bộ."
+  },
+  {
+    "category": "Nhiệt độ và cảnh báo",
+    "question": "Tôi cần báo gì khi cảnh báo nhiệt độ xảy ra?",
+    "answer": "Báo khu, thời điểm, nhiệt độ hiển thị, tình trạng thiết bị và hành động tạm thời đã thực hiện để người phụ trách xử lý nhanh."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Kvis là gì?",
+    "answer": "Kvis là trợ lý AI trong StockOps, có thể tra số liệu qua tool được phép và giải thích tài liệu hướng dẫn."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Kvis có tự sửa tồn kho không?",
+    "answer": "Không. Kvis không được gọi trực tiếp endpoint ghi dữ liệu; các đề xuất cần người có quyền xem xét và xác nhận."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Tôi nên hỏi Kvis câu gì?",
+    "answer": "Hỏi bằng ngôn ngữ tự nhiên, ví dụ: tồn kho SKU, cảnh báo đang mở, KPI, tình trạng khu kho hoặc quy trình xử lý một nghiệp vụ."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Kvis có trả lời số liệu thời gian thực không?",
+    "answer": "Với câu hỏi số liệu, Kvis phải gọi tool đọc dữ liệu hiện tại. Nếu không lấy được dữ liệu, hãy kiểm tra thông báo và không dùng câu trả lời như số liệu chính thức."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Kvis có đọc được tài liệu không?",
+    "answer": "Có, Kvis có thể tìm trong tài liệu hướng dẫn đã được lập chỉ mục và trả lời kèm nguồn khi tính năng RAG được bật."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Tại sao Kvis trả lời không đủ ý?",
+    "answer": "Câu hỏi càng cụ thể càng dễ trả lời đúng. Hãy thêm mã SKU, khu kho, khoảng thời gian hoặc trạng thái cần xem."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Tại sao Kvis không trả lời một câu hỏi?",
+    "answer": "Có thể câu hỏi nằm ngoài tài liệu, tài khoản không có quyền xem số liệu, hoặc dịch vụ AI tạm thời không khả dụng. Hãy thử hỏi lại ngắn và cụ thể hơn."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Có nên đưa mật khẩu vào câu hỏi cho Kvis không?",
+    "answer": "Không. Không đưa mật khẩu, API key, thông tin cá nhân nhạy cảm hoặc bí mật kinh doanh vào chat."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Kvis có thay thế người quản lý kho không?",
+    "answer": "Không. Kvis hỗ trợ tra cứu và gợi ý; người có trách nhiệm vẫn quyết định và chịu trách nhiệm về nghiệp vụ."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "FAQ tự trả lời câu hỏi như thế nào?",
+    "answer": "Trang FAQ tìm các câu hỏi gần nhất trong bộ 100 Q&A, sau đó hiển thị câu trả lời tương ứng. Nếu không đủ khớp, trang gợi ý dùng Kvis."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Tôi có thể đề xuất thêm câu hỏi FAQ không?",
+    "answer": "Có. Gửi câu hỏi, câu trả lời chuẩn và nhóm nghiệp vụ cho quản trị viên để cập nhật tài liệu chung."
+  },
+  {
+    "category": "Kvis và trợ giúp",
+    "question": "Câu trả lời FAQ có phải số liệu sống không?",
+    "answer": "Không. FAQ là hướng dẫn tĩnh; các con số tồn, cảnh báo và KPI phải lấy từ màn hình hoặc tool dữ liệu hiện tại."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Các vai trò trong StockOps gồm những gì?",
+    "answer": "Hệ thống hiện có Quản trị, Nhập kho, Lưu kho, Soạn hàng và Xuất kho."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Phân quyền được kiểm tra ở đâu?",
+    "answer": "Backend kiểm tra quyền ở guard; giao diện chỉ ẩn nút cho dễ dùng và không được coi là lớp bảo mật duy nhất."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Vì sao hai người không nên dùng chung tài khoản?",
+    "answer": "Dùng chung tài khoản làm mất dấu người thao tác, khó truy trách nhiệm và có thể gây xung đột khi cùng chỉnh một nghiệp vụ."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Nhật ký thao tác dùng để làm gì?",
+    "answer": "Nhật ký giúp kiểm tra ai đã làm gì, ở thời điểm nào và hỗ trợ truy nguyên khi có sai lệch."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Nếu bấm nút hai lần thì có tạo trùng không?",
+    "answer": "Giao diện chặn bấm đúp và backend dùng khóa giao dịch hoặc ràng buộc để giảm nguy cơ ghi trùng."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Lỗi 401 nghĩa là gì?",
+    "answer": "Phiên đăng nhập đã hết hoặc chưa đăng nhập. Hãy đăng nhập lại và thử lại thao tác."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Lỗi 403 nghĩa là gì?",
+    "answer": "Tài khoản không có quyền thực hiện thao tác đó hoặc cổng tích hợp đang bị khóa."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Lỗi 404 nghĩa là gì?",
+    "answer": "Địa chỉ hoặc dữ liệu được yêu cầu không tồn tại. Kiểm tra lại đường dẫn, mã đơn hoặc tải lại trang."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Không kết nối được máy chủ thì sao?",
+    "answer": "Kiểm tra máy chủ StockOps, kết nối mạng và địa chỉ truy cập; sau đó bấm Thử lại. Nếu vẫn lỗi, báo quản trị viên kèm thời điểm xảy ra."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Thông báo lỗi đỏ có nghĩa là dữ liệu đã bị hỏng không?",
+    "answer": "Không nhất thiết. Thông báo đỏ cho biết thao tác chưa hoàn tất; hãy kiểm tra lại dữ liệu và trạng thái trước khi thử lại."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Tôi phát hiện sai dữ liệu thì báo ai?",
+    "answer": "Báo người phụ trách quy trình và quản trị viên, kèm mã SKU/đơn/lô, thời điểm và ảnh màn hình nếu có."
+  },
+  {
+    "category": "Phân quyền, nhật ký và xử lý lỗi",
+    "question": "Khi nâng cấp hệ thống có cần xóa dữ liệu không?",
+    "answer": "Không tự xóa hoặc reset cơ sở dữ liệu. Việc cập nhật phải dùng quy trình triển khai đã quy định và có sao lưu phù hợp."
+  }
+]

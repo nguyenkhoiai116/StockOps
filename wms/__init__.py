@@ -63,5 +63,10 @@ def create_app():
         """Phục vụ ảnh nhóm từ data/avt; send_from_directory chặn đường dẫn thoát thư mục."""
         return send_from_directory(str(ROOT / "data" / "avt"), name)
 
+    @app.get("/rule_doc/<path:name>")
+    def rule_doc(name):
+        """Phục vụ tài liệu hướng dẫn tĩnh cho trang FAQ; không cho thoát thư mục."""
+        return send_from_directory(str(ROOT / "rule_doc"), name)
+
     init_db()   # tạo database + dữ liệu mẫu nếu chưa có
     return app

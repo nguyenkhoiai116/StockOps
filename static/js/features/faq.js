@@ -1,47 +1,68 @@
-// Feature: Câu hỏi thường gặp, tổng hợp từ rule doc và các tình huống sử dụng phổ biến.
-import { esc } from "../core.js";
+// Feature: Câu hỏi thường gặp, đọc cùng nguồn rule_doc với file PDF.
+import { esc, plain } from "../core.js";
 
-const groups = [
-  {
-    name: "Bắt đầu sử dụng",
-    items: [
-      ["StockOps dùng để làm gì?", "StockOps là hệ thống quản lý kho theo lô và hạn dùng, hỗ trợ theo dõi nhập, lưu kho, soạn hàng, xuất hàng, cảnh báo và báo cáo vận hành."],
-      ["Tôi cần làm gì khi mới đăng nhập?", "Bạn có thể bắt đầu từ Trang chính, sau đó chọn chức năng phù hợp với vai trò. Nếu chưa rõ quyền của mình, hãy liên hệ quản trị viên."],
-      ["Dữ liệu của tôi có được cập nhật ngay không?", "Các chỉ số vận hành được đọc từ hệ thống kho. Những màn hình theo dõi trực tiếp tự làm mới định kỳ; bạn có thể tải lại trang nếu cần kiểm tra ngay."],
-    ],
-  },
-  {
-    name: "Nhập hàng và tồn kho",
-    items: [
-      ["StockOps có quản lý theo hạn dùng không?", "Có. Hàng được theo dõi theo lô và hạn sử dụng; khi soạn hàng, hệ thống ưu tiên lô hết hạn trước (FEFO) để giảm rủi ro hàng quá hạn."],
-      ["Vì sao không thể xuất quá số lượng tồn?", "Hệ thống luôn chặn tồn âm. Cần kiểm tra lại số lượng thực tế, các đơn đang giữ hàng và những lô chưa được nhận hoàn tất trước khi xuất."],
-      ["Tôi nên làm gì khi hàng nhận thực tế lệch chứng từ?", "Ghi nhận số lượng thực tế và đối chiếu với chứng từ. Các trường hợp lệch cần được xử lý theo quy trình phê duyệt/đối chiếu của kho, không tự ý sửa số liệu ngoài luồng."],
-      ["Hàng đang về có được tính vào tồn kho không?", "Không. Hàng đang chờ nhận chỉ là số liệu tham khảo; tồn kho khả dụng chỉ tăng sau khi quy trình nhận hàng hoàn tất."],
-    ],
-  },
-  {
-    name: "Phân quyền và an toàn",
-    items: [
-      ["Tại sao tôi không thấy một số nút hoặc trang?", "Giao diện ẩn các thao tác ngoài quyền được cấp. Quyền được kiểm tra lại ở máy chủ, vì vậy không thể dùng việc tự hiện nút để vượt phân quyền."],
-      ["Tôi quên mật khẩu thì phải làm sao?", "Liên hệ quản trị viên để được hỗ trợ đặt lại mật khẩu. Không chia sẻ mật khẩu hoặc thông tin đăng nhập trong phần chat hay tài liệu chung."],
-      ["Kvis có tự ý sửa tồn kho hay tạo đơn không?", "Không. Trợ lý chỉ đọc số liệu và tài liệu để trả lời; các đề xuất thay đổi phải được người có quyền xem xét và xác nhận."],
-    ],
-  },
-  {
-    name: "Hỗ trợ và xử lý lỗi",
-    items: [
-      ["Nếu thấy cảnh báo nhiệt độ thì nên làm gì?", "Kiểm tra khu kho và thiết bị đo thực tế, đồng thời báo người phụ trách lưu kho. Không bỏ qua cảnh báo nếu nhiệt độ tiếp tục vượt ngưỡng."],
-      ["Tôi gặp lỗi không kết nối được máy chủ thì sao?", "Kiểm tra máy chủ StockOps đang chạy và kết nối mạng nội bộ, sau đó thử lại. Nếu lỗi vẫn còn, gửi thời điểm, màn hình và thao tác vừa thực hiện cho quản trị viên."],
-      ["Tôi có thể đề xuất thêm câu hỏi không?", "Có. Hãy gửi câu hỏi hoặc quy trình cần bổ sung cho nhóm vận hành để cập nhật bộ FAQ và tài liệu hướng dẫn chung."],
-    ],
-  },
-];
+let rows = [];
+let loaded = null;
 
-function render() {
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
-  return `<div class="head"><div><h1>Câu hỏi thường gặp</h1><p class="sub">${total} câu trả lời nhanh cho các tình huống thường gặp trong StockOps</p></div></div>
-    <div class="faq-note"><span class="faq-note-mark">?</span><div><b>Trả lời ngắn, đúng quy trình</b><p>Nội dung được tổng hợp từ rule doc của dự án và bổ sung các câu hỏi phổ biến. Khi có khác biệt, quy trình và quyền trên hệ thống là căn cứ áp dụng.</p></div></div>
-    <div class="faq-list">${groups.map((g) => `<section class="faq-group"><h2>${esc(g.name)}</h2>${g.items.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join("")}</section>`).join("")}</div>`;
+async function getRows() {
+  if (!loaded) loaded = fetch("/rule_doc/faq_100.json").then((r) => {
+    if (!r.ok) throw new Error("Không tải được bộ câu hỏi");
+    return r.json();
+  });
+  rows = await loaded;
+  return rows;
 }
 
-export const page = { perm: ["chat.use"], id: "faq", name: "Câu hỏi thường gặp", desc: "Hướng dẫn nhanh và giải đáp phổ biến", icon: "logo", render };
+function score(row, words, raw) {
+  const q = plain(row.question), a = plain(row.answer);
+  let n = q === raw ? 100 : q.includes(raw) ? 30 : 0;
+  for (const word of words) {
+    if (q.includes(word)) n += 8;
+    else if (a.includes(word)) n += 2;
+  }
+  return n;
+}
+
+function cards(items) {
+  let cat = "";
+  return items.map((row) => {
+    const heading = row.category !== cat ? (cat = row.category, `<h2>${esc(cat)}</h2>`) : "";
+    return `${heading}<details class="faq-item"><summary>${esc(row.question)}<span aria-hidden="true">+</span></summary><p>${esc(row.answer)}</p></details>`;
+  }).join("");
+}
+
+function search(view, value) {
+  const raw = plain(value).trim();
+  const box = view.querySelector(".faq-results");
+  if (!raw) {
+    box.innerHTML = `<p class="faq-result-meta">Đang hiển thị toàn bộ 100 câu hỏi.</p><div class="faq-list">${cards(rows)}</div>`;
+    return;
+  }
+  const words = raw.split(/\s+/).filter((x) => x.length > 1);
+  const found = rows.map((row, i) => ({ row, i, n: score(row, words, raw) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i);
+  if (!found.length) {
+    box.innerHTML = `<div class="faq-answer"><b>Chưa tìm thấy câu trả lời trong 100 câu hỏi.</b><p>Hãy thử từ khóa khác, hoặc hỏi Kvis ở khung chat để tra cứu tài liệu và số liệu hiện tại.</p></div>`;
+    return;
+  }
+  const best = found[0].row;
+  box.innerHTML = `<div class="faq-answer"><span class="tag info">Câu trả lời phù hợp nhất</span><h2>${esc(best.question)}</h2><p>${esc(best.answer)}</p></div>
+    <p class="faq-result-meta">Tìm thấy ${found.length} câu liên quan · Các kết quả khác</p><div class="faq-list faq-search-list">${cards(found.slice(1, 9).map((x) => x.row))}</div>`;
+}
+
+async function render() {
+  await getRows();
+  return `<div class="head"><div><h1>Câu hỏi thường gặp</h1><p class="sub">100 câu trả lời nhanh cho các tình huống thường gặp trong StockOps</p></div></div>
+    <div class="faq-note"><span class="faq-note-mark">?</span><div><b>Nhập câu hỏi để được trả lời ngay</b><p>Nội dung được lấy từ bộ rule document. Câu hỏi về tồn kho, cảnh báo hoặc KPI hiện tại nên hỏi thêm Kvis để lấy số liệu sống.</p></div></div>
+    <div class="faq-search"><label for="faqQuery">Bạn muốn biết điều gì?</label><div><input id="faqQuery" type="search" placeholder="Ví dụ: FEFO là gì? Vì sao PO bị lệch?" autocomplete="off"><button class="btn" type="button" id="faqAsk">Tìm câu trả lời</button></div></div>
+    <div class="faq-results"><p class="faq-result-meta">Đang hiển thị toàn bộ 100 câu hỏi.</p><div class="faq-list">${cards(rows)}</div></div>`;
+}
+
+function after(view) {
+  const input = view.querySelector("#faqQuery"), ask = view.querySelector("#faqAsk");
+  const run = () => search(view, input.value);
+  ask.onclick = run;
+  input.onkeydown = (e) => { if (e.key === "Enter") run(); };
+  input.oninput = () => { if (!input.value.trim()) search(view, ""); };
+}
+
+export const page = { perm: ["chat.use"], id: "faq", name: "Câu hỏi thường gặp", desc: "100 Q&A và trả lời tự động", icon: "logo", render, after };
