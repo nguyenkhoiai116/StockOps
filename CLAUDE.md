@@ -14,6 +14,7 @@ Full spec: `./docs/architecture.md` — read before adding any infrastructure.
 - Realtime: polling every 3–5 s (live zone temperatures: 1 s, ADR-024)
 
 ### Agent Rules
+- SHARED HANDOFF with other AI agents (Claude Code, Codex) on this machine: BEFORE any change read `E:\RANDOM\StockOps\.ai\BANGIAO.md` (same absolute path even inside a worktree). Claim a task there (`ĐANG LÀM`, files, branch, steps) before editing, update it after every finished step with the exact next step, mark `TẠM DỪNG` when stopping early and `XONG` + commit when done. DO NOT edit files claimed by another agent's `ĐANG LÀM` entry; take over only an entry not updated for 30+ minutes whose agent is no longer running, after checking `git status` / `git log`. NEVER write secrets there.
 - DO NOT add infrastructure that isn't solving a problem you have today.
 - KEEP Flask + SQLite as the only backend. DO NOT introduce FastAPI, PostgreSQL, Docker, Redis, Celery, Kafka or MQTT unless a trigger in docs/architecture.md "Thêm Sau" is met.
 - React and Next.js (with TypeScript and npm) ARE ALLOWED for the frontend, ONLY inside `web/`. Existing vanilla JS pages in `static/` stay valid; DO NOT rewrite a page unless the user asks for that page.
