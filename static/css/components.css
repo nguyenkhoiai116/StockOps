@@ -388,6 +388,45 @@ textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
 .btn.info:hover { background: #165a8a; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
+/* ----- Câu hỏi thường gặp và trang giới thiệu nhóm ----- */
+.faq-note { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; margin-bottom: 20px; border: 1px solid var(--line); border-left: 3px solid var(--primary); border-radius: var(--r); background: var(--primary-bg); }
+.faq-note-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 600; }
+.faq-note b { display: block; margin: 2px 0 3px; }
+.faq-note p { margin: 0; color: var(--text-2); font-size: .85rem; }
+.faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.faq-group { padding: 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.faq-group h2 { margin-bottom: 10px; }
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item:first-of-type { border-top: 0; }
+.faq-item summary { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; cursor: pointer; list-style: none; font-weight: 500; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary span { flex: none; color: var(--primary); font-size: 1.2rem; line-height: 1; transition: transform .15s var(--ease); }
+.faq-item[open] summary span { transform: rotate(45deg); }
+.faq-item p { margin: -2px 20px 15px 0; color: var(--text-2); font-size: .88rem; line-height: 1.6; }
+.about-hero { display: flex; gap: 20px; align-items: center; padding: 28px; background: linear-gradient(135deg, var(--card), var(--primary-bg)); }
+.about-mark { flex: none; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 20px; background: var(--side); color: var(--side-accent); font-size: 2rem; font-weight: 600; }
+.about-hero h2 { margin: 5px 0 8px; font-size: 1.25rem; }
+.about-hero p { max-width: 760px; margin: 0; color: var(--text-2); }
+.about-section { margin: 28px 0; }
+.about-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.about-section-head h2 { margin: 0 0 3px; }
+.about-section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+.about-section code { padding: 2px 5px; border-radius: 4px; background: var(--raised); font-family: var(--mono); font-size: .78rem; }
+.team-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.member-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.member-avatar { position: relative; display: grid; place-items: center; width: 76px; height: 76px; overflow: hidden; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #0d9488); color: #fff; font-size: 1.25rem; font-weight: 600; }
+.member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.member-avatar span { position: absolute; }
+.member-card h3 { margin: 0 0 3px; font-size: .95rem; overflow-wrap: anywhere; }
+.member-card p { margin: 0; color: var(--muted); font-size: .8rem; }
+.about-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.about-values > div { padding: 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.about-value-icon { color: var(--primary); font-family: var(--mono); font-size: .78rem; font-weight: 600; }
+.about-values h3 { margin: 9px 0 4px; font-size: .95rem; }
+.about-values p { margin: 0; color: var(--text-2); font-size: .84rem; }
+@media (max-width: 900px) { .faq-list, .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .about-hero { display: block; padding: 20px; } .about-mark { margin-bottom: 14px; } .faq-list, .team-grid, .about-values { grid-template-columns: 1fr; } .about-section-head { align-items: flex-start; flex-direction: column; } }
+
 /* Highlight tạm khi nhảy đến dòng PO từ nút next-step */
 @keyframes row-flash {
   0%   { background: #fffbcc; }

@@ -8,7 +8,7 @@ import secrets
 from datetime import timedelta
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, send_from_directory
 
 from .db import ROOT
 from .features import (alerts, analytics, auth, chat, collab, dashboard, inbound, ingest, inventory,
@@ -57,6 +57,11 @@ def create_app():
     def home():
         """Mở trang chủ = file static/index.html"""
         return app.send_static_file("index.html")
+
+    @app.get("/data/avt/<path:name>")
+    def avatar(name):
+        """Phục vụ ảnh nhóm từ data/avt; send_from_directory chặn đường dẫn thoát thư mục."""
+        return send_from_directory(str(ROOT / "data" / "avt"), name)
 
     init_db()   # tạo database + dữ liệu mẫu nếu chưa có
     return app

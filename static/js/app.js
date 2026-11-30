@@ -13,16 +13,19 @@ import { loginPage, userBox } from "./features/auth.js";
 import { mountChat } from "./chat.js";
 import { mountAlerts } from "./alerts.js";
 import { mountClimate } from "./climate.js";
+import { page as faq } from "./features/faq.js";
+import { page as about } from "./features/about.js";
 
 // Danh sách chức năng. Thêm feature mới: import ở trên rồi thêm vào đây.
 // perm: các quyền mở được trang (có 1 trong số đó là đủ), khai báo ở cuối mỗi file feature.
-const ALL = [dashboard, products, inbound, layout, inventory, picking, shipping, analytics, collab];
+const ALL = [dashboard, products, inbound, layout, inventory, picking, shipping, analytics, collab, faq, about];
 // Nhóm menu ở thanh bên trái (theo thứ tự hiện). Trang mới chưa xếp nhóm sẽ nằm ở nhóm "Khác".
 const GROUPS = [
   ["Tổng quan", [dashboard, analytics]],
   ["Nhập và lưu kho", [products, inbound, layout, inventory]],
   ["Xuất kho", [picking, shipping]],
   ["Phối hợp", [collab]],
+  ["Thông tin", [faq, about]],
 ];
 let PAGES = [];   // các trang người đang đăng nhập được mở
 
