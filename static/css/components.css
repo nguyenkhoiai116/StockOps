@@ -594,6 +594,8 @@ tr.highlight-row { animation: row-flash 2s ease-out forwards; }
 .ws-ai-item p { margin: 2px 0; color: var(--text); }
 .ws-ai-item small { color: var(--muted); display: block; }
 .ws-ai-item .btn { flex: none; margin: 0; }
+.ws-ai-fix { margin-top: 4px; padding: 4px 6px; border-left: 2px solid var(--primary); background: var(--primary-bg); color: var(--text); line-height: 1.4; }
+.ws-ai-fix b { font-weight: 600; }
 
 .inbound-workstation { display: grid; grid-template-columns: minmax(250px, 270px) minmax(560px, 1fr) minmax(320px, 360px); gap: 14px; min-height: calc(100vh - 96px); align-items: start; }
 .inbound-workstation.ws-layout-kvis-expanded { grid-template-columns: minmax(230px, 250px) minmax(500px, 1fr) minmax(480px, 600px); }

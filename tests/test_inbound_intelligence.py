@@ -33,6 +33,14 @@ class InboundAnalysisTest(unittest.TestCase):
         self.assertEqual(out["stats"]["quantity_mismatch"], 1)
         self.assertEqual(out["findings"][0]["actual"], 8)
 
+    def test_every_finding_has_fix(self):
+        out = analyze_pos([self.po, {**self.po, "id": 8, "status": "received", "recv": 8, "unit": "thùng"}])
+        self.assertTrue(out["findings"])
+        self.assertTrue(all(f["fix"] and f["detail"] for f in out["findings"]))
+        short = next(f for f in out["findings"] if f["field"] == "recv")
+        self.assertEqual(short["detail"], "Đã nhận 8/10 thùng — thiếu 2")
+        self.assertIn("giao bù", short["fix"])
+
     def test_received_quantity_above_ordered(self):
         out = analyze_pos([{**self.po, "status": "received", "recv": 12}])
         self.assertEqual(out["stats"]["quantity_mismatch"], 1)

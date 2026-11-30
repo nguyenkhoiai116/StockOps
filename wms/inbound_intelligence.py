@@ -57,13 +57,15 @@ def analyze_pos(items, as_of=None):
     findings = []
     cancelled_statuses = {"cancelled", "canceled", "void"}
 
-    def add(po, field, actual, condition, result, severity, message, action):
+    def add(po, field, actual, condition, result, severity, message, action, detail="", fix=""):
+        # detail: con số thực tế; fix: hướng xử lý cụ thể cho người vận hành
         findings.append({"entity_type": "purchase_order", "entity_id": po.get("po_no"),
                          "field": field, "actual": actual, "condition": condition,
                          "result": result, "severity": severity,
                          "evidence": {"po_id": po.get("id"), "po_no": po.get("po_no"),
                                       "field": field, "actual": actual, "condition": condition},
-                         "message": message, "suggested_action": action})
+                         "message": message, "suggested_action": action,
+                         "detail": detail, "fix": fix})
 
     for po in items:
         status = po.get("status") or "unknown"
@@ -73,25 +75,39 @@ def analyze_pos(items, as_of=None):
         # hủy hoặc không có số nhận thực tế không được coi là nhận thiếu.
         if status == "received" and recv is not None and int(recv or 0) != int(po.get("qty") or 0):
             stats["quantity_mismatch"] += 1
+            qty, got = int(po.get("qty") or 0), int(recv or 0)
+            unit = f" {po['unit']}" if po.get("unit") else ""
+            if got < qty:
+                detail = f"Đã nhận {got}/{qty}{unit} — thiếu {qty - got}"
+                fix = (f"Kiểm đếm lại lô hàng và đối chiếu biên bản giao nhận. Nếu thiếu thật {qty - got}{unit}: "
+                       "lập biên bản thiếu hàng có chữ ký tài xế, gửi NCC yêu cầu giao bù hoặc "
+                       "điều chỉnh hóa đơn/công nợ theo số thực nhận.")
+            else:
+                detail = f"Đã nhận {got}/{qty}{unit} — thừa {got - qty}"
+                fix = (f"Kiểm đếm lại. Nếu thừa thật {got - qty}{unit}: để riêng phần thừa ở khu chờ, "
+                       "báo NCC chọn trả lại hoặc xuất hóa đơn bổ sung; chỉ nhập kho phần thừa khi đã có chứng từ.")
             add(po, "recv", recv, f"Số nhận bằng số đặt ({po.get('qty')})", "warning", "medium",
-                "Số lượng nhận khác số lượng đặt", "review_receiving")
+                "Số lượng nhận khác số lượng đặt", "review_receiving", detail, fix)
         if status in cancelled_statuses or status != "pending":
             continue
         if not po.get("asn_no"):
             stats["missing_asn"] += 1
             add(po, "asn_no", None, "ASN phải được khai báo trước khi xác nhận PO", "missing", "high",
-                "PO chưa có mã ASN", "verify_asn")
+                "PO chưa có mã ASN", "verify_asn", "Chưa khai báo mã ASN",
+                "Liên hệ NCC lấy thông báo giao hàng (ASN), nhập mã ASN ở bước 1 trước khi xác nhận PO.")
         if not po.get("asn_exp"):
             stats["missing_expiry"] += 1
             add(po, "asn_exp", None, "HSD dự kiến cần có trước khi xác nhận chứng từ", "missing", "medium",
-                "Chưa có HSD trên ASN", "verify_expiry")
+                "Chưa có HSD trên ASN", "verify_expiry", "Chưa có HSD dự kiến",
+                "Yêu cầu NCC gửi HSD của lô sẽ giao và nhập vào ASN ở bước 1; hàng có hạn không nhận khi chưa rõ HSD.")
         elif po.get("asn_exp"):
             try:
                 exp = date.fromisoformat(as_day(po["asn_exp"], "HSD"))
             except (ValueError, TypeError):
                 stats["invalid"] += 1
                 add(po, "asn_exp", po.get("asn_exp"), "Ngày ISO YYYY-MM-DD hợp lệ", "invalid", "high",
-                    "HSD trên ASN không hợp lệ", "verify_expiry")
+                    "HSD trên ASN không hợp lệ", "verify_expiry", f"HSD đang ghi: {po.get('asn_exp')}",
+                    "Sửa HSD trên ASN về dạng ngày YYYY-MM-DD theo chứng từ của NCC.")
             else:
                 eta_raw = po.get("eta")
                 try:
@@ -99,26 +115,34 @@ def analyze_pos(items, as_of=None):
                 except (ValueError, TypeError):
                     stats["invalid"] += 1
                     add(po, "eta", eta_raw, "Ngày ISO YYYY-MM-DD hợp lệ", "invalid", "medium",
-                        "ETA không thể xác minh", "verify_eta")
+                        "ETA không thể xác minh", "verify_eta", f"ETA đang ghi: {eta_raw}",
+                        "Xác nhận lại ngày hàng đến với NCC và sửa ETA về dạng YYYY-MM-DD.")
                 else:
                     if exp < eta:
                         stats["expiry_before_eta"] += 1
                         add(po, "asn_exp", po.get("asn_exp"), f"HSD không trước ETA {eta.isoformat()}",
-                            "invalid", "critical", "HSD dự kiến trước ngày hàng đến", "verify_expiry")
+                            "invalid", "critical", "HSD dự kiến trước ngày hàng đến", "verify_expiry",
+                            f"HSD {exp.isoformat()} < ETA {eta.isoformat()}",
+                            "Không nhận lô này: báo NCC đổi lô có HSD mới hơn hoặc dời/hủy chuyến; nếu HSD nhập sai thì sửa lại theo chứng từ.")
                     # Chính sách hạn sử dụng tối thiểu chưa được cấu hình nên không đánh giá đạt/không đạt.
         if int(po.get("qty") or 0) <= 0:
             stats["invalid"] += 1
             add(po, "qty", po.get("qty"), "Số lượng PO phải lớn hơn 0", "invalid", "high",
-                "Số lượng PO không hợp lệ", "verify_quantity")
+                "Số lượng PO không hợp lệ", "verify_quantity", f"Số lượng đặt: {po.get('qty')}",
+                "Đối chiếu đơn đặt hàng gốc với bộ phận mua hàng, sửa số lượng > 0 hoặc hủy PO nếu đặt nhầm.")
         if not po.get("dock") or not po.get("slot_time"):
             stats["unscheduled_dock"] += 1
             add(po, "dock", {"dock": po.get("dock"), "slot_time": po.get("slot_time")},
                 "PO pending cần lịch Dock và time slot", "missing", "medium",
-                "PO chưa có lịch Dock đầy đủ", "schedule_dock")
+                "PO chưa có lịch Dock đầy đủ", "schedule_dock",
+                f"Dock: {po.get('dock') or 'chưa có'} · Giờ: {po.get('slot_time') or 'chưa có'}",
+                "Xếp cửa Dock và khung giờ ở bước 2" + (f" trước ETA {po['eta']}" if po.get("eta") else "")
+                + ", rồi báo giờ cho NCC/tài xế.")
         plan = po.get("plan_status") or "unknown"
         if plan == "unknown":
             add(po, "plan_status", plan, "Trạng thái workflow đã biết", "unknown", "low",
-                "Không xác định được bước workflow", "verify_workflow")
+                "Không xác định được bước workflow", "verify_workflow", f"Trạng thái: {plan}",
+                "Mở PO, kiểm tra đang ở bước nào và cập nhật lại trạng thái quy trình.")
 
     findings.sort(key=lambda f: (PRIORITY[f["severity"]], f["entity_id"] or ""))
     return {"stats": stats, "findings": findings, "generated_at": as_of.isoformat(),

@@ -1519,6 +1519,11 @@ function wsKvisMessagesHtml(history) {
   return history.map((m) => `<div class="ws-kvis-message ${m.role === "user" ? "user" : "assistant"}" data-kvis-message data-kvis-role="${m.role}" data-kvis-content="${esc(m.content)}"><div class="ws-kvis-message-label">${m.role === "user" ? "Bạn" : "Kvis"}</div>${m.role === "user" ? esc(m.content) : ""}</div>`).join("");
 }
 
+// Dòng "Hướng xử lý" dưới mỗi cảnh báo
+function wsAiFix(fix) {
+  return fix ? `<div class="ws-ai-fix"><b>Hướng xử lý:</b> ${esc(fix)}</div>` : "";
+}
+
 function wsAiPanel(analysis, recommendations, aiError, visiblePos) {
   if (!analysis) return `<section class="ws-ai-strip"><div class="ws-ai-head"><div><span class="eyebrow">Phân tích nhập kho</span><h2>Cảnh báo & dự báo Inbound</h2><p>Không tải được dữ liệu: ${esc(aiError || "lỗi API")}</p></div><button class="btn sm ghost" onclick="inbRefreshKvis()">Kiểm tra lại</button></div></section>`;
   const findings = analysis.findings || [];
@@ -1526,11 +1531,13 @@ function wsAiPanel(analysis, recommendations, aiError, visiblePos) {
     const po = visiblePos.find((x) => x.po_no === f.entity_id);
     const tone = f.severity === "critical" || f.severity === "high" ? "bad" : "warn";
     const sevLb = f.severity === "critical" ? "Nghiêm trọng" : (f.severity === "high" ? "Cao" : "Lưu ý");
-    return `<div class="ws-ai-item"><span class="tag ${tone}">${sevLb}</span><div><b>${esc(f.entity_id)}</b><p>${esc(f.message)}</p><small>${esc(f.condition)}</small></div>${po ? `<button class="btn sm ghost" onclick="wsChoose(${po.id})">Mở PO</button>` : ""}</div>`;
+    return `<div class="ws-ai-item"><span class="tag ${tone}">${sevLb}</span><div><b>${esc(f.entity_id)}</b><p>${esc(f.message)}</p><small>${esc(f.detail || f.condition)}</small>${wsAiFix(f.fix)}</div>${po ? `<button class="btn sm ghost" onclick="wsChoose(${po.id})">Mở PO</button>` : ""}</div>`;
   }).join("");
   const recRows = recommendations.slice(0, 6).map((r) => {
     const po = visiblePos.find((x) => x.id === r.po_id);
-    return `<div class="ws-ai-item"><span class="tag info">${esc(r.priority)}</span><div><b>${esc(r.po_no)}</b><p>${esc(r.title)}</p><small>${esc(r.reason)}</small></div>${po ? `<button class="btn sm ghost" onclick="wsChoose(${po.id})">Mở PO</button>` : ""}</div>`;
+    // Đề xuất lưu từ trước: lấy hướng xử lý từ cảnh báo cùng PO + cùng trường
+    const f = findings.find((x) => x.entity_id === r.po_no && x.field === r.category);
+    return `<div class="ws-ai-item"><span class="tag info">${esc(r.priority)}</span><div><b>${esc(r.po_no)}</b><p>${esc(r.title)}</p><small>${esc(f?.detail || r.reason)}</small>${wsAiFix(f?.fix)}</div>${po ? `<button class="btn sm ghost" onclick="wsChoose(${po.id})">Mở PO</button>` : ""}</div>`;
   }).join("");
   return `<section class="ws-ai-strip"><div class="ws-ai-head"><div><span class="eyebrow">Phân tích nhập kho</span><h2>Cảnh báo & dự báo Inbound</h2><p>${analysis.stats.total} PO · ${findings.length} cảnh báo · cập nhật ${esc(analysis.generated_at)}</p></div><button class="btn sm ghost" onclick="inbRefreshKvis()">Kiểm tra lại</button></div><div class="ws-ai-kpis"><span>Thiếu ASN <b>${analysis.stats.missing_asn}</b></span><span>Thiếu HSD <b>${analysis.stats.missing_expiry}</b></span><span>Chưa xếp Dock <b>${analysis.stats.unscheduled_dock}</b></span><span>Đề xuất mở <b>${recommendations.length}</b></span></div><div class="ws-ai-grid"><div><h3>Cảnh báo cần xử lý</h3>${findingRows || `<p class="sub">Không có cảnh báo nào.</p>`}</div><div><h3>Đề xuất từ Kvis</h3>${recRows || `<p class="sub">Chưa có đề xuất cần xử lý.</p>`}</div></div></section>`;
 }
