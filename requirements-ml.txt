@@ -1,0 +1,6 @@
+# Dự báo nhu cầu bằng máy học (ml/train.py, wms/ai/forecast.py). Không bắt buộc: thiếu thì Kvis dùng dự báo thống kê.
+# Cài: pip install -r requirements-ml.txt   rồi huấn luyện: python -m ml.train
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.5.2
+joblib==1.4.2

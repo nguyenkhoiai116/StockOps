@@ -14,6 +14,13 @@ import time
 import requests
 
 TIMEOUT = 30
+_SES = requests.Session()   # giữ kết nối HTTPS (keep-alive): bỏ được ~0,5-6 giây bắt tay TLS ở mỗi bước agent
+_REAL_POST = requests.post
+
+
+def post(url, **kw):
+    """Gửi POST qua phiên dùng chung. Test thay requests.post bằng hàm giả thì đi theo hàm giả."""
+    return _SES.post(url, **kw) if requests.post is _REAL_POST else requests.post(url, **kw)
 
 
 class LLMError(Exception):
@@ -37,6 +44,7 @@ def cfg():
         "model": model,
         "inbound_model": os.getenv("INBOUND_MODEL", "qwen/qwen3.5-35b-a3b").strip(),
         "vision_model": os.getenv("VISION_MODEL", "").strip() or model,
+        "embed_model": os.getenv("EMBED_MODEL", "baai/bge-m3").strip(),   # embedding cho RAG; "off" = không dùng
         "site": os.getenv("APP_URL", "http://localhost:5000"),
         "name": os.getenv("APP_NAME", "StockOps"),
         "timeout": timeout,
@@ -90,7 +98,7 @@ def chat(msgs, tools=None, temp=0.3, max_out=800, model=None):
     try:
         r = None
         for attempt in range(2):
-            r = requests.post(
+            r = post(
                 f"{c['url']}/chat/completions",
                 headers={"Authorization": f"Bearer {c['key']}", "Content-Type": "application/json",
                          "HTTP-Referer": c["site"], "X-OpenRouter-Title": c["name"]},
@@ -135,3 +143,30 @@ def chat(msgs, tools=None, temp=0.3, max_out=800, model=None):
     if not text and not calls:   # có tool call thì được phép không có chữ
         raise LLMError("Model trả về câu trả lời rỗng, thử hỏi lại.")
     return {"text": text, "calls": calls, "model": d.get("model", use_model), "usage": d.get("usage") or {}}
+
+
+def embed(texts, model=None, timeout=10):
+    """Vector embedding (list[list[float]]) qua API /embeddings của OpenRouter (chuẩn OpenAI). Dùng cho RAG.
+    Gửi theo lô 64 đoạn. Lỗi -> LLMError (nơi gọi tự lui về BM25)."""
+    c = cfg()
+    use = (model or c["embed_model"]).strip()
+    if not c["enabled"] or not c["key"] or use.lower() in ("", "off", "0", "none"):
+        raise LLMError("Embedding qua API đang tắt hoặc chưa có API key.")
+    out = []
+    for i in range(0, len(texts), 64):
+        try:
+            r = post(f"{c['url']}/embeddings", json={"model": use, "input": texts[i:i + 64]}, timeout=timeout,
+                     headers={"Authorization": f"Bearer {c['key']}", "Content-Type": "application/json",
+                              "HTTP-Referer": c["site"], "X-OpenRouter-Title": c["name"]})
+        except requests.RequestException as e:
+            raise LLMError(f"Không gọi được API embedding: {type(e).__name__}.") from None
+        if r.status_code != 200:
+            raise LLMError(ERRS.get(r.status_code, f"Lỗi {r.status_code} từ API embedding."))
+        try:
+            data = sorted(r.json()["data"], key=lambda x: x.get("index", 0))
+            out += [x["embedding"] for x in data]
+        except (ValueError, KeyError, TypeError):
+            raise LLMError("API embedding trả về dữ liệu không đúng định dạng.") from None
+    if len(out) != len(texts):
+        raise LLMError("API embedding trả thiếu vector.")
+    return out

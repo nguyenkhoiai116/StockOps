@@ -106,19 +106,18 @@ class InboundTest(Base):
         self.assertEqual(denied.status_code, 403)
 
     def test_inventory_tool_existing_missing_empty_and_permissions(self):
-        from wms.ai.inbound import call_tool
+        # Kvis Nhập hàng đã gộp vào Kvis chung: tồn theo SKU lấy từ tool get_stock, tồn theo lô từ get_lots (chỉ đọc)
+        from wms.ai.tools import call
+        av = lambda r: r["rows"][0]["av"]
         before = self.con.execute("SELECT COUNT(*) FROM batches").fetchone()[0]
-        empty = call_tool(self.con, {"role": "inbound"}, "get_inventory_status", '{"sku":"SKU-WD"}')
-        self.assertEqual(empty["available"], 0)
-        self.assertEqual(empty["sku"], "SKU-WD")
+        empty = call(self.con, {"role": "inbound"}, "get_stock", '{"sku":"SKU-WD"}')
+        self.assertEqual((empty["rows"][0]["sku"], av(empty)), ("SKU-WD", 0))
         self.con.execute("INSERT INTO batches(product_id,batch_no,exp,qty,zone,bin) VALUES(?,?,?,?,?,?)",
                          (self.dry, "INV-TOOL", day(100), 6, "DRY", 70))
         after_insert = self.con.execute("SELECT COUNT(*) FROM batches").fetchone()[0]
-        populated = call_tool(self.con, {"role": "inbound"}, "get_inventory_status", '{"sku":"SKU-WD"}')
-        self.assertEqual(populated["available"], 6)
-        self.assertIn("error", call_tool(self.con, {"role": "inbound"}, "get_inventory_status", '{"sku":"NO-SUCH-SKU"}'))
-        denied = call_tool(self.con, {"role": "shipping"}, "get_inventory_status", '{"sku":"SKU-WD"}')
-        self.assertIn("error", denied)
+        self.assertEqual(av(call(self.con, {"role": "inbound"}, "get_stock", '{"sku":"SKU-WD"}')), 6)
+        self.assertEqual(call(self.con, {"role": "inbound"}, "get_stock", '{"sku":"NO-SUCH-SKU"}')["count"], 0)
+        self.assertIn("error", call(self.con, {"role": "shipping"}, "get_lots", '{"sku":"SKU-WD"}'))
         self.assertEqual(after_insert, before + 1)
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM batches").fetchone()[0], after_insert)
 

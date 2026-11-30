@@ -17,7 +17,11 @@ PERMS = {
     "dash.view": ("Xem Tổng quan toàn kho: chỉ số, cảnh báo (chỉ Quản lý kho)", {"admin"}, {"GET /api/dashboard"}),
     "temp.view": ("Xem nhiệt độ sống ở thanh bên (1 giây/lần, ADR-024)", ALL, {"GET /api/climate"}),
     "alert.view": ("Nhận cảnh báo nổi, xem cảnh báo ở thanh bên", {"admin", "storage"}, {"GET /api/alerts"}),
-    "chat.use": ("Hỏi trợ lý Kvis", ALL, {"GET /api/chat/status", "POST /api/chat"}),
+    "chat.use": ("Hỏi trợ lý Kvis", ALL, {"GET /api/chat/status", "POST /api/chat", "GET /api/agent/actions",
+                                          "POST /api/agent/actions/<int:aid>/reject"}),
+    "agent.act": ("Xác nhận đề xuất của Kvis (phiếu yêu cầu đặt hàng, điều chỉnh tồn)", {"admin", "storage"}, {
+        "POST /api/agent/actions/<int:aid>/confirm",
+    }),
     "collab.use": ("Chat nội bộ và xem nhật ký thao tác liên phòng ban", ALL, {
         "GET /api/collab/audit", "GET /api/collab/messages", "POST /api/collab/messages",
     }),

@@ -22,3 +22,5 @@ tests/ai_eval/results-*.json
 Agent.md
 # File cấu hình tạm của công cụ xem thử (mỗi phiên tự tạo, trỏ vào worktree riêng): không commit
 .claude/launch.json
+# Model ML huấn luyện trên dữ liệu từng máy (python -m ml.train), không commit
+ml/models/

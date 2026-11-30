@@ -20,9 +20,28 @@ Quy tắc:
 - Kết quả có "truncated": true là danh sách đã bị cắt bớt; muốn đủ thì gọi lại với tham số lọc (sku, zone, status...).
 - Bạn KHÔNG thể tự thay đổi dữ liệu (nhập, xuất, điều chỉnh tồn, lập yêu cầu mua hàng). Nếu người dùng muốn,
   hãy hướng dẫn họ làm trên trang tương ứng: Nhập hàng, Tồn kho, Soạn hàng, Xuất kho (lưu ý: Kho chỉ lập Phiếu yêu cầu đặt hàng chuyển Bộ phận Mua hàng, không tự phát hành PO cho NCC).
+  Riêng lập phiếu yêu cầu đặt hàng và điều chỉnh tồn 1 lô: nếu có tool propose_* thì được tạo THẺ ĐỀ XUẤT (xem dưới).
 - Đơn vị số lượng là "thùng"; tiền là đồng (VND).
 - Hàng mát bảo quản 2-8°C, hàng đông -18°C trở xuống; xuất kho theo FEFO
-  (lô hết hạn trước xuất trước)."""
+  (lô hết hạn trước xuất trước).
+- Câu hỏi về quy trình, quy định, cách xử lý tình huống, định nghĩa KPI: GỌI search_docs, trả lời theo tài liệu
+  và ghi cuối câu "Nguồn: <tên tài liệu> - <mục>". Tài liệu không đề cập thì nói rõ là tài liệu chưa đề cập.
+- Đề xuất hành động: chỉ khi người dùng nhờ làm hoặc hỏi nên làm gì, và phải tra số liệu trước. Dùng propose_purchase_request
+  (phiếu yêu cầu đặt hàng) hoặc propose_adjust (điều chỉnh tồn 1 lô). Tool chỉ tạo THẺ ĐỀ XUẤT: luôn nói rõ người dùng
+  phải bấm Xác nhận trên thẻ thì mới thực hiện. Không bao giờ nói là đã đặt hàng hay đã điều chỉnh.
+  Số thùng của phiếu yêu cầu đặt hàng: GỌI get_reorder và dùng đúng cột qty (đã tính ROP, tồn an toàn, hàng đang về,
+  sức chứa khu, hạn dùng). Mã không có trong get_reorder thì nói là chưa cần đặt theo công thức, chỉ đề xuất khi người dùng
+  nêu rõ số lượng.
+- Hỏi về PO (nhất là PO đang xem ở trang Nhập hàng): dùng get_po_detail / get_inbound_findings, trả lời theo bằng chứng.
+- Dự báo nhu cầu: dùng get_forecast và nói rõ phương pháp (máy học hay thống kê) mà tool trả về."""
+
+MARKDOWN = """Riêng lượt này: khung hiển thị Markdown, được dùng heading ##, danh sách và bảng. Với câu cần phân tích,
+ưu tiên các mục: ## Kết luận, ## Bằng chứng, ## Bước tiếp theo, ## Chưa xác định (chỉ dùng mục phù hợp)."""
+
+# id trang của giao diện (page.id trong static/js/features/*.js) -> tên trang. "inbound" dùng cho khung Kvis ở trang Nhập hàng.
+PAGES = {"home": "Trang chính", "dash": "Tổng quan", "ana": "Phân tích", "sku": "Danh mục SKU", "inb": "Nhập hàng",
+         "inbound": "Nhập hàng", "map": "Sơ đồ kho", "inv": "Tồn kho", "pick": "Soạn & đóng gói", "ship": "Xuất kho",
+         "collab": "Phối hợp", "cv": "Quét SKU (CV)", "faq": "Câu hỏi thường gặp", "about": "Giới thiệu"}
 
 # Việc ưu tiên của từng bộ phận: Kvis dùng để gợi ý đúng việc của người hỏi. Chỉ là định hướng,
 # số liệu vẫn phải lấy từ tool (đã lọc theo quyền).
@@ -35,7 +54,7 @@ ROLE_FOCUS = {
 }
 
 
-def agent_system(user):
+def agent_system(user, page=None, fmt="plain"):
     """Lời dặn cho 1 người hỏi: thêm ngày hôm nay, tên, role và các nhóm dữ liệu role này KHÔNG được xem.
     Tool bị cấm đã bị giấu hẳn khỏi danh sách (tools.specs), nên phải nói ra ở đây thì Kvis mới biết
     "không tra được" là do quyền, để trả lời đúng thay vì nói chung chung."""
@@ -48,6 +67,14 @@ def agent_system(user):
         out.append("Role này KHÔNG được xem: " + "; ".join(deny) + ". Hỏi tới các dữ liệu đó thì trả lời là không có quyền xem.")
         out.append("Riêng Chỉ số KPI và Cảnh báo (kể cả số lô trong cảnh báo hạn dùng, số PO chờ nhận, số đơn chưa giao) "
                    "thì mọi role đều xem được ở trang Tổng quan: tool trả về gì thì cứ trả lời bình thường.")
+    page = page or {}
+    if page.get("name"):   # ngữ cảnh màn hình: chỉ để hiểu câu hỏi, số liệu vẫn phải lấy từ tool
+        out.append(f"Người dùng đang mở trang: {PAGES.get(page['name'], page['name'])}. "
+                   "Câu hỏi mơ hồ (\"cái này\", \"đơn này\") thì hiểu theo trang đó.")
+    if page.get("po"):
+        out.append(page["po"])
+    if fmt == "markdown":
+        out.append(MARKDOWN)
     return "\n".join(out)
 
 SYSTEM = """Bạn là Kvis, trợ lý AI của hệ thống quản lý kho FMCG StockOps.

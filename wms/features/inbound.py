@@ -14,7 +14,7 @@ from ..db import as_day, as_int, bad, body, day, db, lock, now, rows, text
 from ..storage_ai import slotting_recommend
 from ..xlsx import excel_date_to_iso, extract_text_from_upload
 from ..inbound_intelligence import analyze_pos, validate_recommendation
-from ..ai import inbound as inbound_agent
+from ..ai import agent
 from ..ai.llm import LLMError, cfg, ready
 from .. import inbound_workstation
 
@@ -576,8 +576,11 @@ def api_ai_assistant():
                        f"status={po['status']}, plan_status={po['plan_status']}, qty={po['qty']}, recv={po['recv']}, "
                        f"ETA={po['eta']}, ASN={po['asn_no'] or '-'}, HSD={po['asn_exp'] or '-'}, "
                        f"Dock={po['dock'] or '-'}, slot={po['slot_time'] or '-'}")
-        answer = inbound_agent.ask(con, g.user, question + context, history)
-        return jsonify(**answer)
+        # Đã gộp vào Kvis chung (1 agent, 1 bộ tool): ngữ cảnh trang Nhập hàng + PO đang chọn, trả Markdown
+        r = agent.ask(g.user, question, history, page={"name": "inbound", "po": context.strip()}, fmt="markdown")
+        md = (r["reply"] or "").strip()
+        return jsonify(reply=md, reply_markdown=md, format="markdown", model=r["model"], tools=r["tools"],
+                       actions=r["actions"], sources=r["sources"])
     except LLMError as exc:
         return bad(str(exc), 502)
     finally:
