@@ -12,6 +12,7 @@ import { page as collab } from "./features/collab.js";
 import { loginPage, userBox } from "./features/auth.js";
 import { mountChat } from "./chat.js";
 import { mountAlerts } from "./alerts.js";
+import { mountTasks } from "./tasks.js";
 import { mountClimate } from "./climate.js";
 import { page as faq } from "./features/faq.js";
 import { page as about } from "./features/about.js";
@@ -96,6 +97,7 @@ async function start() {
   startRouter(PAGES, home, GROUPS);      // bắt đầu điều hướng
   if (can("chat.use")) mountChat();      // khung chat góc phải dưới (xem chat.js)
   if (can("temp.view")) mountClimate();  // ô nhiệt độ sống ở thanh bên, 1 giây/lần (xem climate.js)
+  if (can("task.view")) mountTasks();    // việc chờ duyệt / chờ xử lý: số trên menu + thanh bên + thông báo nổi (xem tasks.js)
   if (can("alert.view")) mountAlerts();  // cảnh báo nổi + thanh bên, chỉ admin và lưu kho (xem alerts.js)
 }
 start();

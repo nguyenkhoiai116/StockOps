@@ -16,6 +16,7 @@ ALL = set(ROLES)
 PERMS = {
     "dash.view": ("Xem Tổng quan toàn kho: chỉ số, cảnh báo (chỉ Quản lý kho)", {"admin"}, {"GET /api/dashboard"}),
     "temp.view": ("Xem nhiệt độ sống ở thanh bên (1 giây/lần, ADR-024)", ALL, {"GET /api/climate"}),
+    "task.view": ("Nhận thông báo việc chờ duyệt / chờ xử lý của chính mình (số trên menu, thông báo nổi)", ALL, {"GET /api/tasks"}),
     "alert.view": ("Nhận cảnh báo nổi, xem cảnh báo ở thanh bên", {"admin", "storage"}, {"GET /api/alerts"}),
     "chat.use": ("Hỏi trợ lý Kvis", ALL, {"GET /api/chat/status", "POST /api/chat", "GET /api/agent/actions",
                                           "POST /api/agent/actions/<int:aid>/reject"}),

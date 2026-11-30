@@ -227,9 +227,18 @@ export function startRouter(pages, homeFn, groups = []) {
 // params: phần sau dấu ? trên địa chỉ, vd #/map?q=SKU-004 -> params().get("q")
 export const params = () => new URLSearchParams(location.hash.split("?")[1] || "");
 
+// Số việc đang chờ trên từng mục menu: {id trang: số}, tasks.js cập nhật qua setBadges()
+let BADGES = {}, NAV = [];
+const badge = (id) => (BADGES[id] ? `<em class="cnt" aria-label="${BADGES[id]} việc đang chờ">${BADGES[id] > 99 ? "99+" : BADGES[id]}</em>` : "");
+export function setBadges(map) {
+  BADGES = map || {};
+  if (NAV.length) drawNav(...NAV);
+}
+
 // Vẽ menu dọc theo nhóm vào thanh bên; mục đang mở được đánh dấu
 function drawNav(id, page) {
-  const link = (href, on, ic, name) => `<a href="${href}" ${on ? `class="on" aria-current="page"` : ""}>${icon(ic)}<span>${esc(name)}</span></a>`;
+  NAV = [id, page];
+  const link = (href, on, ic, name) => `<a href="${href}" ${on ? `class="on" aria-current="page"` : ""}>${icon(ic)}<span>${esc(name)}</span>${badge(href.slice(2))}</a>`;
   const item = (p) => link("#/" + p.id, p.id === id, p.icon, p.name);
   const block = (name, ps) => (ps.length ? `<div class="gh">${esc(name)}</div>` + ps.map(item).join("") : "");
   const used = new Set(GROUPS.flatMap(([, ps]) => ps));

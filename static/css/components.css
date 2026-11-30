@@ -509,6 +509,16 @@ tr.highlight-row { animation: row-flash 2s ease-out forwards; }
 .pop .tx span { display: block; color: var(--text-2); font-size: .875rem; }
 .pop .bar { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: var(--bad); transform-origin: left; animation: pop-bar 8s linear forwards; }
 .pop.warn .sign, .pop.warn .bar { background: var(--warn); }   /* "Sắp vượt ngưỡng": vàng, phân biệt với đã vượt (đỏ) */
+/* ----- Việc cần làm (tasks.js): số trên menu, thông báo nổi có nút "Mở ngay" ----- */
+.nav a .cnt { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff;
+              font-size: .6875rem; font-style: normal; font-weight: 600; line-height: 18px; text-align: center; }
+.side-tk .sa i { background: var(--side-accent); }   /* việc thường: vàng */
+.side-tk .sa.high i { background: var(--side-bad); }  /* việc chờ duyệt: đỏ */
+.pop.task .sign, .pop.task .bar { background: var(--primary); }   /* chờ duyệt: xanh */
+.pop.task.warn .sign, .pop.task.warn .bar { background: var(--warn); }   /* việc thường: vàng */
+.pop.task .bar { animation-duration: 10s; }   /* khớp SHOW trong tasks.js */
+.pop.task small { display: block; margin-top: 2px; color: var(--muted); font-size: .8125rem; }
+.pop.task .btn { margin-top: 8px; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-8px); } }
 @keyframes pop-bar { to { transform: scaleX(0); } }   /* đếm lùi 8 giây, khớp SHOW trong alerts.js */
 
