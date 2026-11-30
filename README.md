@@ -181,7 +181,7 @@ Nếu model không hỗ trợ gọi tool, Kvis tự lui về cách cũ (dán b�
 | `HOST` | `0.0.0.0` | Địa chỉ `server.py` lắng nghe. `127.0.0.1` = chỉ máy này vào được |
 | `LLM_BASE_URL` | OpenRouter | Địa chỉ dịch vụ LLM (chuẩn OpenAI) |
 | `LLM_API_KEY` | trống | Key của dịch vụ LLM |
-| `LLM_MODEL` | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | Tên model, phải hỗ trợ gọi tool |
+| `LLM_MODEL` | `deepseek/deepseek-v4.1-flash` | Tên model, phải hỗ trợ gọi tool |
 | `LLM_TOOLS` | `1` | `0` = tắt tool, Kvis trả lời từ bản tóm tắt số liệu |
 
 ---

@@ -512,6 +512,7 @@ Thứ tự đã đổi (chủ dự án chốt 2026-11-26): Phase 0 xong → **nh
 | 2026-11-29 | Dự báo sớm nhiệt độ | ADR-021; `core.TREND`, `core.soon()`, cảnh báo `soon:<khu>` nổi màu vàng; `/api/alerts` hỏi mỗi 3 giây; nổi lại sau khi mất > 60 giây |
 | 2026-11-29 | Gộp PR #2 (kvis-a1) và PR #1 (quy trình vận hành) vào nhánh `tich-hop-pr` | ADR-023; migration `011_ops_workflows`, `012_dock_reject`; `wms/xlsx.py`, `storage_ai.py`, `outbound_ai.py`, `features/collab.py`, trang Phối hợp; `data/customers.csv` + cột mới ở `sos`, `pos`, `vehicles`; `tests/test_workflows.py` viết lại không phụ thuộc dữ liệu mẫu; `test_so_migration_lien_mach` |
 | 2026-11-29 | Nhiệt độ sống, mất tín hiệu thì ổn định | ADR-024; temp_sim 4 nhịp/giây, tốc độ x1/x10/x30/x60/x120/x600/x3600, trang cập nhật tại chỗ; `core.SEEN/GONE/settle`, `GET /api/climate`, `static/js/climate.js`, cảnh báo `signal:SENSOR` |
+| 2026-11-30 | Đổi model Kvis sang `deepseek/deepseek-v4.1-flash` | Chấm thật `scripts/eval_agent.py` 20 câu (15 câu có đáp án): deepseek-v4.1-flash 14/15, trung vị 3,8 s; gemini-4-hydrogen 14/15, 6,4 s; claude-sonnet-5.5 13/15, 5,4 s; gpt-6-luna 13/15, 5,4 s; claude-haiku-5.5 12/15, 4,1 s. Chọn bản đúng nhiều nhất và nhanh nhất. Đổi mặc định trong `wms/ai/llm.py`, `.env.example`, README; `INBOUND_MODEL`, `VISION_MODEL` giữ nguyên |
 
 ---
 To update, run `/planfirst` again.

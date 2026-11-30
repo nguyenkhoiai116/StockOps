@@ -3,7 +3,7 @@
 Cấu hình nằm trong file .env (KHÔNG commit lên GitHub):
     LLM_BASE_URL = https://openrouter.ai/api/v1
     LLM_API_KEY  = sk-or-...
-    LLM_MODEL    = nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+    LLM_MODEL    = deepseek/deepseek-v4.1-flash
 
 Đổi nhà cung cấp (LM Studio chạy local, Gemini...) chỉ cần đổi 3 dòng trên,
 không phải sửa code, vì các bên đều nói chung "ngôn ngữ" /chat/completions.
@@ -26,7 +26,7 @@ class NoTools(LLMError):
 
 def cfg():
     """Đọc cấu hình từ biến môi trường (do .env nạp vào lúc khởi động)."""
-    model = os.getenv("OPENROUTER_MODEL", os.getenv("LLM_MODEL", "qwen/qwen3.5-35b-a3b")).strip()
+    model = os.getenv("OPENROUTER_MODEL", os.getenv("LLM_MODEL", "deepseek/deepseek-v4.1-flash")).strip()
     try:
         timeout = max(1, min(120, int(os.getenv("OPENROUTER_TIMEOUT", "30"))))
     except ValueError:
