@@ -122,3 +122,12 @@ class TestVision(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVisionModelMacDinh(unittest.TestCase):
+    def test_khong_khai_bao_thi_dung_model_doc_anh(self):
+        # Bản thật thiếu VISION_MODEL từng dùng model chữ -> trả rỗng -> 502 khi quét
+        from unittest import mock
+        from wms.ai import llm
+        with mock.patch.dict(os.environ, {"VISION_MODEL": "", "LLM_MODEL": "deepseek/deepseek-v4.1-flash"}):
+            self.assertEqual(llm.cfg()["vision_model"], "google/gemini-2.5-flash")

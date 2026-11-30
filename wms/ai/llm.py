@@ -43,7 +43,8 @@ def cfg():
         "key": os.getenv("OPENROUTER_API_KEY", os.getenv("LLM_API_KEY", "")).strip(),
         "model": model,
         "inbound_model": os.getenv("INBOUND_MODEL", "qwen/qwen3.5-35b-a3b").strip(),
-        "vision_model": os.getenv("VISION_MODEL", "").strip() or model,
+        # Mặc định model đọc được ảnh: model chữ (vd deepseek) trả về rỗng với ảnh phiếu -> lỗi 502 khi quét
+        "vision_model": os.getenv("VISION_MODEL", "").strip() or "google/gemini-2.5-flash",
         "slob_model": os.getenv("SLOB_MODEL", "google/gemini-2.5-flash").strip() or model,   # gợi ý xử lý cận date
         "embed_model": os.getenv("EMBED_MODEL", "baai/bge-m3").strip(),   # embedding cho RAG; "off" = không dùng
         "site": os.getenv("APP_URL", "http://localhost:5000"),
