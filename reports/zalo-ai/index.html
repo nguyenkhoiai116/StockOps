@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>StockOps - Tính năng AI</title>
+<style>
+/* Khổ trang dọc kiểu màn hình điện thoại (9:16), để gửi Zalo xem trên điện thoại không phải phóng to */
+@page { size: 720px 1280px; margin: 0; }
+:root{
+  --navy:#123a7a; --navy-2:#0d2c5e; --amber:#f5b94a; --ink:#171717; --ink-2:#44464d; --muted:#6b6e76;
+  --bg:#f4f6f9; --card:#ffffff; --line:#e2e5ea; --blue:#2f62d6; --blue-bg:#eaf0fc;
+  --ok:#14704a; --ok-bg:#e3f2ea; --warn:#855300; --warn-bg:#fbeed3; --bad:#b92b2b; --bad-bg:#fbe5e4;
+  --llm:#6d3fc0; --llm-bg:#efe8fb; --rule:#0d7a72; --rule-bg:#dff3f0; --ml:#a1490e; --ml-bg:#fdebdc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#d9dde3}
+body{font-family:"Segoe UI","Segoe UI Variable",Tahoma,Arial,sans-serif;color:var(--ink);font-size:19px;line-height:1.45;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:720px;height:1280px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;page-break-after:always;break-after:page;margin:0 auto}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.top{background:var(--navy);color:#fff;padding:22px 36px 20px;display:flex;justify-content:space-between;align-items:center}
+.top .b{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.top .b i{width:12px;height:12px;background:var(--amber);border-radius:3px;display:inline-block}
+.top .n{color:#b8c8e8;font-size:16px}
+.body{flex:1;padding:26px 36px 0;display:flex;flex-direction:column;gap:18px;min-height:0}
+.foot{padding:14px 36px 20px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between}
+h1{font-size:44px;line-height:1.12;letter-spacing:-.5px}
+h2{font-size:29px;line-height:1.2}
+h3{font-size:24px;line-height:1.25}
+.eyebrow{color:var(--amber);font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.lead{color:var(--ink-2);font-size:20px}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.t-llm{background:var(--llm-bg);color:var(--llm)} .t-rule{background:var(--rule-bg);color:var(--rule)} .t-ml{background:var(--ml-bg);color:var(--ml)}
+.t-new{background:var(--amber);color:#3b2600}
+.t-role{background:#eef0f3;color:var(--ink-2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+/* bìa */
+.cover{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff}
+.cover .body{padding:64px 48px 0;gap:26px}
+.cover h1{color:#fff;font-size:54px}
+.cover .lead{color:#cdd9f0;font-size:22px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px}
+.kpi .v{font-size:44px;font-weight:700;color:var(--amber);line-height:1.05}
+.kpi .l{color:#dbe5f7;font-size:17px;margin-top:4px}
+.groups{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.grp{display:flex;gap:14px;align-items:baseline;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.grp b{color:var(--amber);min-width:150px;font-size:18px}
+.grp span{color:#e6eefc;font-size:17px}
+.cover .foot{color:#9fb3da}
+/* mục lục */
+.map{display:flex;flex-direction:column;gap:10px}
+.mi{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px}
+.mi .no{width:40px;height:40px;border-radius:10px;background:var(--blue-bg);color:var(--blue);font-weight:700;display:grid;place-items:center;font-size:18px}
+.mi .nm{font-weight:600;font-size:18.5px;line-height:1.25}
+.mi .ds{color:var(--muted);font-size:15px;line-height:1.3}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--ink-2);align-items:center}
+/* trang tính năng */
+.feat{display:flex;flex-direction:column;gap:12px}
+.fh{display:flex;gap:14px;align-items:flex-start}
+.fh .no{flex:none;width:54px;height:54px;border-radius:14px;background:var(--navy);color:var(--amber);font-weight:700;font-size:24px;display:grid;place-items:center}
+.fh .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.what{color:var(--ink-2);font-size:18.5px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ex .lab{background:#eef1f6;color:var(--ink-2);font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:8px 18px;display:flex;justify-content:space-between}
+.ex .lab span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.ex .in{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.u{align-self:flex-end;background:var(--blue);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 15px;max-width:88%;font-size:17.5px}
+.a{background:#eef0f3;border-radius:16px 16px 16px 4px;padding:11px 15px;max-width:96%;font-size:17px;line-height:1.42}
+.a ul{padding-left:20px;margin-top:4px}
+.src{font-size:14px;color:var(--muted)}
+.acard{border:1.5px solid #d5d9e0;border-left:5px solid var(--warn);border-radius:12px;padding:10px 14px;font-size:16.5px;display:flex;flex-direction:column;gap:6px}
+.acard b{font-size:17px}
+.btns{display:flex;gap:8px}
+.btn{font:inherit;font-size:15px;padding:5px 16px;border-radius:8px;border:1px solid #c9ced6;background:#fff}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.okl{color:var(--ok);font-weight:600;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:16.5px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13.5px;font-weight:600;padding:2px 9px;border-radius:999px}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)}
+.arrow{color:var(--muted);text-align:center;font-size:15px}
+.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:15.5px}
+.raw{background:#f6f7f9;border:1px dashed #c9ced6;border-radius:10px;padding:10px 12px;font-family:Consolas,monospace;font-size:15px;color:var(--ink-2);white-space:pre-line}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:12px;padding:11px 13px;font-size:16px;line-height:1.38}
+.mini b{display:block;font-size:16.5px;margin-bottom:3px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:6px 4px 0}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
+.bars i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0}
+.bars i.lo{background:var(--warn)}
+.bars s{text-decoration:none;font-size:12.5px;color:var(--muted)}
+.bars em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.hr{height:1px;background:var(--line);margin:4px 0}
+.note{font-size:14.5px;color:var(--muted)}
+.big{font-size:38px;font-weight:700;color:var(--navy);line-height:1}
+.steps{display:flex;flex-direction:column;gap:9px;counter-reset:s}
+.steps div{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:17px;align-items:start}
+.steps div::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-weight:700;display:grid;place-items:center;font-size:15px}
+.rule{display:flex;flex-direction:column;gap:12px}
+.rule .i{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;font-size:18px}
+.rule .i span{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+/* chế độ xem 1 trang để chụp ảnh PNG: index.html#p3 */
+body.one .pg{display:none} body.one .pg.on{display:flex}
+</style>
+</head>
+<body>
+
+<!-- ===== Trang 1: Bìa ===== -->
+<section class="pg cover" id="p1">
+  <div class="body">
+    <div class="eyebrow">Báo cáo · 30/11/2026</div>
+    <h1>Tính năng AI<br>trong StockOps</h1>
+    <p class="lead">Hệ thống quản lý kho FMCG. 13 tính năng AI đang chạy trên bản thật, mỗi tính năng kèm ví dụ cụ thể.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">13</div><div class="l">tính năng AI đang chạy</div></div>
+      <div class="kpi"><div class="v">1</div><div class="l">trợ lý Kvis, 17 công cụ tra cứu</div></div>
+      <div class="kpi"><div class="v">277</div><div class="l">test tự động đều qua</div></div>
+      <div class="kpi"><div class="v">3–11s</div><div class="l">thời gian Kvis trả lời 1 câu</div></div>
+    </div>
+    <div class="groups">
+      <div class="grp"><b>Trợ lý Kvis</b><span>Hỏi đáp, tra tài liệu, thẻ đề xuất, phân tích, dự báo</span></div>
+      <div class="grp"><b>Nhập hàng</b><span>Rà soát PO, đọc file PO, quét nhãn bằng ảnh</span></div>
+      <div class="grp"><b>Lưu kho</b><span>Gợi ý ô kệ, đặt hàng lại, kiểm kê, hàng chậm bán</span></div>
+      <div class="grp"><b>Soạn và xuất</b><span>FEFO, lộ trình lấy hàng, ghép chuyến, xếp cửa xuất</span></div>
+      <div class="grp"><b>Cảm biến</b><span>Báo trước vài phút khi kho sắp vượt ngưỡng nhiệt</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>StockOps · Trợ lý Kvis</span><span>1 / 9</span></div>
+</section>
+
+<!-- ===== Trang 2: Bản đồ ===== -->
+<section class="pg" id="p2">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Tổng quan</div></div>
+  <div class="body">
+    <h2>13 tính năng trong 1 trang</h2>
+    <div class="legend"><span class="tag t-llm">LLM</span> mô hình ngôn ngữ <span class="tag t-rule">Luật</span> thuật toán, thống kê <span class="tag t-ml">Máy học</span> <span class="tag t-new">Mới</span> vừa thêm 30/11</div>
+    <div class="map">
+      <div class="mi"><div class="no">1</div><div><div class="nm">Trợ lý Kvis hỏi đáp số liệu</div><div class="ds">Tự tra tồn, PO, đơn, KPI theo quyền</div></div><span class="tag t-llm">LLM</span></div>
+      <div class="mi"><div class="no">2</div><div><div class="nm">Tra tài liệu quy trình</div><div class="ds">Trả lời theo quy định, có ghi nguồn</div></div><span class="tag t-new">Mới</span></div>
+      <div class="mi"><div class="no">3</div><div><div class="nm">Thẻ đề xuất cần xác nhận</div><div class="ds">Kvis gợi ý, người bấm mới chạy</div></div><span class="tag t-new">Mới</span></div>
+      <div class="mi"><div class="no">4</div><div><div class="nm">Kvis hiểu trang và PO đang mở</div><div class="ds">Một trợ lý chung cho mọi trang</div></div><span class="tag t-new">Mới</span></div>
+      <div class="mi"><div class="no">5</div><div><div class="nm">Phân tích cho Quản lý kho</div><div class="ds">OTIF, soạn hàng, nhà cung cấp</div></div><span class="tag t-new">Mới</span></div>
+      <div class="mi"><div class="no">6</div><div><div class="nm">Dự báo nhu cầu</div><div class="ds">Máy học khi thắng baseline</div></div><span class="tag t-ml">Máy học</span></div>
+      <div class="mi"><div class="no">7</div><div><div class="nm">Rà soát PO tự động</div><div class="ds">Phát hiện lỗi ASN, HSD, lệch số</div></div><span class="tag t-rule">Luật</span></div>
+      <div class="mi"><div class="no">8</div><div><div class="nm">Đọc file PO và đơn khách</div><div class="ds">Excel, CSV, văn bản thành dòng chuẩn</div></div><span class="tag t-rule">Luật</span></div>
+      <div class="mi"><div class="no">9</div><div><div class="nm">Quét nhãn bằng ảnh</div><div class="ds">Đọc SKU, lô, HSD từ ảnh chụp</div></div><span class="tag t-llm">LLM</span></div>
+      <div class="mi"><div class="no">10</div><div><div class="nm">Lưu kho thông minh</div><div class="ds">Ô kệ, đặt hàng lại, kiểm kê, SLOB</div></div><span class="tag t-rule">Luật</span></div>
+      <div class="mi"><div class="no">11</div><div><div class="nm">Soạn hàng theo FEFO</div><div class="ds">Lộ trình lấy hàng, quét xác nhận</div></div><span class="tag t-rule">Luật</span></div>
+      <div class="mi"><div class="no">12</div><div><div class="nm">Xuất kho thông minh</div><div class="ds">Đối chiếu 3 chiều, ghép chuyến, xếp cửa</div></div><span class="tag t-rule">Luật</span></div>
+      <div class="mi"><div class="no">13</div><div><div class="nm">Cảm biến báo sớm nhiệt độ</div><div class="ds">Còn bao nhiêu phút thì vượt ngưỡng</div></div><span class="tag t-rule">Luật</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Bấm từng trang sau để xem ví dụ</span><span>2 / 9</span></div>
+</section>
+
+<!-- ===== Trang 3: 1 + 2 ===== -->
+<section class="pg" id="p3">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Trợ lý Kvis</div></div>
+  <div class="body">
+    <div class="feat">
+      <div class="fh"><div class="no">1</div><div><h3>Trợ lý Kvis hỏi đáp số liệu</h3><div class="tags"><span class="tag t-llm">LLM + công cụ</span><span class="tag t-role">Mọi vai trò</span></div></div></div>
+      <p class="what">Hỏi bằng tiếng Việt, Kvis tự chọn công cụ để tra số liệu sống. Mỗi con số lấy từ hệ thống, không đoán. Ai không có quyền xem dữ liệu nào thì Kvis không tra được dữ liệu đó.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>vai trò Lưu kho</span></div><div class="in">
+        <div class="u">SKU nào sắp hết trong tuần này?</div>
+        <div class="a">Có 2 mã cần chú ý:<ul><li>SKU-005 Kem que socola: còn 145 thùng, đủ khoảng 3,5 ngày.</li><li>SKU-009 Nước mắm 750ml: còn 146 thùng, đủ khoảng 2,2 ngày.</li></ul></div>
+        <div class="src">Đã tra: Tồn theo SKU, Dự báo nhu cầu</div>
+      </div></div>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">2</div><div><h3>Tra tài liệu quy trình</h3><div class="tags"><span class="tag t-new">Mới</span><span class="tag t-llm">RAG</span><span class="tag t-role">Mọi vai trò</span></div></div></div>
+      <p class="what">Kvis tìm trong tài liệu quy trình chính thức của kho và trả lời kèm tên tài liệu, tên mục. Tài liệu không nói tới thì Kvis báo là chưa có, không tự bịa.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>câu trả lời thật, rút gọn</span></div><div class="in">
+        <div class="u">Kho mát lên 9 độ thì tôi phải làm gì?</div>
+        <div class="a">Kho mát CHL hiện 4,6°C, vẫn trong ngưỡng 2–8°C. Nếu lên 9°C là cảnh báo mức cao:<ul><li>Kiểm tra ngay cửa kho và dàn lạnh, báo kỹ thuật.</li><li>Quá 15 phút chưa về dưới 8°C: chuyển lô hàng lạnh sang kho dự phòng.</li></ul></div>
+        <div class="src">Nguồn: Lưu trữ và tồn kho › Hỏi đáp thường gặp</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 1–2</span><span>3 / 9</span></div>
+</section>
+
+<!-- ===== Trang 4: 3 + 4 ===== -->
+<section class="pg" id="p4">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Trợ lý Kvis</div></div>
+  <div class="body">
+    <div class="feat">
+      <div class="fh"><div class="no">3</div><div><h3>Thẻ đề xuất cần xác nhận</h3><div class="tags"><span class="tag t-new">Mới</span><span class="tag t-role">Quản trị, Lưu kho</span></div></div></div>
+      <p class="what">Khi được nhờ, Kvis tạo thẻ "lập phiếu yêu cầu đặt hàng" hoặc "điều chỉnh tồn 1 lô". Kvis không tự ghi dữ liệu: phải có người bấm Xác nhận, hệ thống kiểm lại đủ luật rồi mới làm.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>minh họa</span></div><div class="in">
+        <div class="u">Lập giúp tôi phiếu yêu cầu cho mã gấp nhất.</div>
+        <div class="acard"><b>Lập phiếu yêu cầu đặt hàng SKU-005 Kem que socola: 290 thùng</b><span class="note">Lý do: dưới điểm đặt hàng lại, chỉ đủ 3,5 ngày</span><div class="btns"><span class="btn p">Xác nhận</span><span class="btn">Từ chối</span></div></div>
+        <div class="okl">Sau khi bấm: Đã lập YCMH-20261130-01, chờ Quản lý kho duyệt</div>
+      </div></div>
+      <p class="note">Bấm đúp vẫn chỉ tạo 1 phiếu. Thẻ hết hạn sau 24 giờ.</p>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">4</div><div><h3>Kvis hiểu trang và PO đang mở</h3><div class="tags"><span class="tag t-new">Mới</span><span class="tag t-role">Mọi vai trò</span></div></div></div>
+      <p class="what">Trước có 2 trợ lý riêng, nay gộp thành 1. Ở trang Nhập hàng, Kvis biết PO đang chọn và trả lời theo khung Kết luận, Bằng chứng, Bước tiếp theo.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>dữ liệu mẫu PO-250020</span></div><div class="in">
+        <div class="u">PO này còn vướng gì?</div>
+        <div class="a"><b>Kết luận:</b> số nhận lệch số đặt, cần chốt lệch trước khi đóng PO.<br><b>Bằng chứng:</b> đặt 300 thùng, nhận 295 thùng.<br><b>Bước tiếp:</b> lập hồ sơ đối chiếu lệch, báo Bộ phận Mua hàng.</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 3–4</span><span>4 / 9</span></div>
+</section>
+
+<!-- ===== Trang 5: 5 + 6 ===== -->
+<section class="pg" id="p5">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Phân tích và dự báo</div></div>
+  <div class="body">
+    <div class="feat">
+      <div class="fh"><div class="no">5</div><div><h3>Phân tích cho Quản lý kho</h3><div class="tags"><span class="tag t-new">Mới</span><span class="tag t-role">Chỉ Quản trị</span></div></div></div>
+      <p class="what">Hỏi về OTIF theo tuần, hiệu suất soạn hàng theo nhân viên, nhà cung cấp hay giao trễ, bị từ chối tại Dock hay hàng hỏng.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>số thật trên dữ liệu mẫu</span></div><div class="in">
+        <div class="u">OTIF mấy tuần gần đây thế nào?</div>
+        <div class="bars" role="img" aria-label="OTIF theo tuần">
+          <div><em>93,5</em><i style="height:62%"></i><s>W41</s></div><div><em>85,7</em><i class="lo" style="height:26%"></i><s>W42</s></div>
+          <div><em>93,1</em><i style="height:60%"></i><s>W43</s></div><div><em>87,2</em><i class="lo" style="height:33%"></i><s>W44</s></div>
+          <div><em>100</em><i style="height:92%"></i><s>W45</s></div><div><em>98,9</em><i style="height:86%"></i><s>W46</s></div>
+          <div><em>100</em><i style="height:92%"></i><s>W47</s></div><div><em>100</em><i style="height:92%"></i><s>W48</s></div>
+        </div>
+        <div class="note" style="margin-top:-4px">OTIF % theo tuần, cột tính từ mốc 80%; cột cam: dưới 90%</div>
+        <div class="a">4 tuần đầu quanh 86–93%, từ W45 lên 99–100%. Nhà cung cấp hỏng nhiều nhất: NCC Hóa Phẩm Xanh, 3,8% hàng hỏng khi nhận.</div>
+      </div></div>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">6</div><div><h3>Dự báo nhu cầu</h3><div class="tags"><span class="tag t-ml">Máy học</span><span class="tag t-role">Quản trị, Nhập, Lưu, Soạn</span></div></div></div>
+      <p class="what">Dự báo số thùng xuất mỗi ngày của từng SKU và số ngày còn đủ hàng. Model máy học chỉ được dùng khi dự báo tốt hơn cách "lặp lại tuần trước"; hiện tốt hơn 17%. Bản thật mới có 16 ngày dữ liệu nên đang dùng dự báo thống kê.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>model trên dữ liệu mẫu</span></div><div class="in">
+        <table>
+          <tr><th>SKU-005 Kem que socola</th><th class="r">7 ngày tới</th></tr>
+          <tr><td>Từng ngày (thùng)</td><td class="r mono">54 · 45 · 20 · 60 · 0 · 37 · 74</td></tr>
+          <tr><td>Tổng nhu cầu</td><td class="r"><b>290 thùng</b></td></tr>
+          <tr><td>Tồn khả dụng</td><td class="r">145 thùng · <span class="pill p-bad">đủ 3,5 ngày</span></td></tr>
+        </table>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 5–6</span><span>5 / 9</span></div>
+</section>
+
+<!-- ===== Trang 6: 7 + 8 + 9 ===== -->
+<section class="pg" id="p6">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Nhập hàng</div></div>
+  <div class="body" style="gap:16px">
+    <div class="feat">
+      <div class="fh"><div class="no">7</div><div><h3>Rà soát PO tự động</h3><div class="tags"><span class="tag t-rule">Luật</span><span class="tag t-role">Quản trị, Nhập kho</span></div></div></div>
+      <p class="what">Quét toàn bộ PO, tìm thiếu ASN, HSD quá ngắn, trễ ETA, lệch số lượng. Mỗi vấn đề có mức độ và bằng chứng; người nhập kho bấm Tiếp nhận hoặc Bỏ qua.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>dữ liệu mẫu: 34/446 PO lệch số</span></div><div class="in">
+        <div class="acard" style="border-left-color:var(--bad)"><b>PO-2026-089 · HSD còn 41%</b><span class="note">Bằng chứng: hàng mát cần tối thiểu 60% hạn dùng</span></div>
+        <div class="acard"><b>PO-250020 · nhận 295 / đặt 300 thùng</b><span class="note">Mức trung bình · cần chốt lệch với NCC</span></div>
+      </div></div>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">8</div><div><h3>Đọc file PO và đơn khách</h3><div class="tags"><span class="tag t-rule">Luật</span><span class="tag t-role">Nhập kho, Xuất kho</span></div></div></div>
+      <p class="what">Dán văn bản hoặc tải Excel, CSV. Hệ thống tách thành từng dòng, chuẩn hóa mã SKU, kiểm sức chứa (PO) hoặc đủ tồn (đơn bán) trước khi tạo.</p>
+      <div class="ex"><div class="in">
+        <div class="raw">"mi tom chua cay 120 thung, nuoc mam 750 40 thung"</div>
+        <div class="arrow">↓ tách và chuẩn hóa</div>
+        <table><tr><td class="mono">SKU-001</td><td>Mì gói tôm chua cay</td><td class="r">120</td><td><span class="pill p-ok">đủ</span></td></tr>
+          <tr><td class="mono">SKU-009</td><td>Nước mắm 750ml</td><td class="r">40</td><td><span class="pill p-ok">đủ</span></td></tr></table>
+      </div></div>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">9</div><div><h3>Quét nhãn bằng ảnh</h3><div class="tags"><span class="tag t-llm">LLM nhìn ảnh</span><span class="tag t-role">Mọi vai trò</span></div></div></div>
+      <div class="split">
+        <p class="what" style="font-size:17px">Chụp nhãn thùng hoặc phiếu nhập bằng webcam, điện thoại. Model đọc SKU, mã vạch, số lô, HSD, số PO rồi đối chiếu ngay với kho.</p>
+        <div class="mini"><b>Kết quả quét</b>SKU-014 <span class="pill p-ok">khớp</span><br>Lô L2611-07 <span class="pill p-ok">khớp</span><br>HSD 18/03/2027<br>PO-2026-089 <span class="pill p-warn">đang chờ</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 7–9 · ví dụ minh họa</span><span>6 / 9</span></div>
+</section>
+
+<!-- ===== Trang 7: 10 + 11 ===== -->
+<section class="pg" id="p7">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Lưu kho và soạn hàng</div></div>
+  <div class="body">
+    <div class="feat">
+      <div class="fh"><div class="no">10</div><div><h3>Lưu kho thông minh</h3><div class="tags"><span class="tag t-rule">Thuật toán</span><span class="tag t-role">Quản trị, Lưu kho</span></div></div></div>
+      <p class="what">Bốn công cụ cho bộ phận Lưu kho, mỗi kết quả kèm lý do để người quyết định:</p>
+      <div class="split">
+        <div class="mini"><b>Gợi ý ô kệ</b>Lô sữa chua mới: <span class="mono">CHL-04</span>, tầng thấp gần cửa xuất, vì hàng nhóm A lấy nhiều, đúng nhiệt 2–8°C.</div>
+        <div class="mini"><b>Đặt hàng lại (ROP)</b>SKU-009 chạm điểm đặt hàng lại: đề xuất mua 120 thùng, đã trừ hàng đang về.</div>
+        <div class="mini"><b>Kiểm kê theo rủi ro</b>Chọn 10 ô nên đếm hôm nay theo 6 yếu tố: giá trị, tần suất, lỗi cũ, hạn dùng, hàng dễ vỡ.</div>
+        <div class="mini"><b>Hàng chậm bán (SLOB)</b>Lô dầu gội tồn 180 ngày, nguy cơ hết hạn trước khi bán: gợi ý khuyến mãi hoặc trả NCC.</div>
+      </div>
+      <p class="note">Kiểm kê lệch: hệ thống gợi ý nguyên nhân (xuất nhầm lô, nhập thiếu...) và cấp duyệt theo giá trị chênh lệch.</p>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">11</div><div><h3>Soạn hàng theo FEFO</h3><div class="tags"><span class="tag t-rule">Luật</span><span class="tag t-role">Quản trị, Soạn hàng</span></div></div></div>
+      <p class="what">Lô hết hạn trước xuất trước, bắt buộc trong lõi hệ thống. Lộ trình lấy hàng chia chặng theo khu: hàng khô trước, hàng lạnh lấy cuối. Đóng gói quét mã để bắt sai SKU, sai lô.</p>
+      <div class="ex"><div class="lab">Ví dụ <span>phiếu soạn 3 điểm dừng</span></div><div class="in">
+        <div class="steps">
+          <div><span><b>DRY-12</b> · Dãy B, tầng 1 · Mì gói, lô L2401 (HSD sớm nhất)</span></div>
+          <div><span><b>COS-03</b> · Dãy A, tầng 2 · Dầu gội, đóng kiện riêng khỏi thực phẩm</span></div>
+          <div><span><b>CHL-07</b> · Chặng lạnh, lấy cuối · Sữa chua, lô L2611-07</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 10–11 · ví dụ minh họa</span><span>7 / 9</span></div>
+</section>
+
+<!-- ===== Trang 8: 12 + 13 ===== -->
+<section class="pg" id="p8">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Xuất kho và cảm biến</div></div>
+  <div class="body">
+    <div class="feat">
+      <div class="fh"><div class="no">12</div><div><h3>Xuất kho thông minh</h3><div class="tags"><span class="tag t-rule">Thuật toán</span><span class="tag t-role">Quản trị, Xuất kho</span></div></div></div>
+      <div class="split">
+        <div class="mini"><b>Đối chiếu 3 chiều</b>Đủ 100% số lượng, đạt % hạn dùng theo kênh (siêu thị 65%), đủ chứng từ mới cho xuất.</div>
+        <div class="mini"><b>Ghép chuyến</b>Gộp đơn cùng tuyến, cùng nhiệt độ; xếp tải LIFO: điểm giao cuối xếp vào trong cùng.</div>
+        <div class="mini"><b>Xếp cửa xuất</b>Chia cửa X1–X4 và khung giờ 06:00–18:00, đơn gần hạn và hàng lạnh được ưu tiên.</div>
+        <div class="mini"><b>Nhiệt thùng xe</b>Phân biệt mở cửa dỡ hàng với hỏng máy lạnh, ước tính bao lâu nữa hàng hỏng.</div>
+      </div>
+      <div class="ex"><div class="lab">Ví dụ <span>minh họa</span></div><div class="in">
+        <table><tr><th>Chuyến</th><th>Cửa · giờ</th><th>Trạng thái</th></tr>
+          <tr><td>Q9 · 3 đơn lạnh</td><td>X2 · 06:30</td><td><span class="pill p-ok">ưu tiên lạnh</span></td></tr>
+          <tr><td>Q1 · 5 đơn khô</td><td>X1 · 08:00</td><td><span class="pill p-ok">đạt 3 chiều</span></td></tr>
+          <tr><td>Xe 51C-12345</td><td>+30 phút</td><td><span class="pill p-warn">3,8°C mở cửa, an toàn</span></td></tr></table>
+      </div></div>
+    </div>
+    <div class="feat">
+      <div class="fh"><div class="no">13</div><div><h3>Cảm biến báo sớm nhiệt độ</h3><div class="tags"><span class="tag t-rule">Thống kê</span><span class="tag t-role">Mọi vai trò xem</span></div></div></div>
+      <p class="what">Cảm biến gửi nhiệt độ mỗi giây. Từ tốc độ tăng giảm, hệ thống tính còn bao nhiêu phút thì khu chạm ngưỡng và báo trước. Cảm biến mất tín hiệu quá 60 giây thì bỏ dự báo.</p>
+      <div class="ex"><div class="in" style="flex-direction:row;align-items:center;gap:18px">
+        <div class="big">7,4°C</div>
+        <div style="font-size:17px"><b>Kho mát CHL</b> đang tăng 0,12°C mỗi phút.<br><span class="pill p-warn">Còn khoảng 5 phút chạm 8°C</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Tính năng 12–13 · ví dụ minh họa</span><span>8 / 9</span></div>
+</section>
+
+<!-- ===== Trang 9: Nguyên tắc ===== -->
+<section class="pg" id="p9">
+  <div class="top"><div class="b"><i></i>StockOps · Tính năng AI</div><div class="n">Nguyên tắc an toàn</div></div>
+  <div class="body" style="gap:22px">
+    <h2>AI gợi ý, con người quyết định</h2>
+    <div class="card rule">
+      <div class="i"><span>1</span><p><b>Không tự ghi dữ liệu.</b> Mọi công cụ của Kvis chỉ đọc. Thẻ đề xuất chỉ thành thật khi người có quyền bấm Xác nhận.</p></div>
+      <div class="i"><span>2</span><p><b>Đúng quyền.</b> Kvis chỉ tra được dữ liệu mà vai trò của người hỏi được xem; hỏi ngoài quyền thì báo không có quyền.</p></div>
+      <div class="i"><span>3</span><p><b>Không bịa số.</b> Mỗi con số lấy từ công cụ trong lượt đó. Quy trình trả lời theo tài liệu và ghi nguồn.</p></div>
+      <div class="i"><span>4</span><p><b>Luật kho nằm ở lõi hệ thống.</b> FEFO, chặn tồn âm, sức chứa, nhiệt độ luôn được kiểm lại, kể cả khi AI đề xuất.</p></div>
+      <div class="i"><span>5</span><p><b>Máy học phải tốt hơn cách đơn giản</b> trên 28 ngày gần nhất mới được dùng; không thì dùng dự báo thống kê.</p></div>
+      <div class="i"><span>6</span><p><b>Mất mạng vẫn chạy.</b> Tra tài liệu tự chuyển sang tìm theo từ khóa; các thuật toán kho không cần mạng.</p></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Công nghệ</h3>
+      <table>
+        <tr><td>Trợ lý Kvis</td><td>deepseek-v4.1-flash qua OpenRouter, vòng lặp tự viết</td></tr>
+        <tr><td>Tra tài liệu</td><td>embedding bge-m3 + tìm từ khóa (BM25)</td></tr>
+        <tr><td>Quét ảnh</td><td>gemini-2.5-flash</td></tr>
+        <tr><td>Dự báo</td><td>HistGradientBoosting (scikit-learn)</td></tr>
+        <tr><td>Nền tảng</td><td>Flask + SQLite, 277 test tự động</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>StockOps · bản thật cập nhật 30/11/2026</span><span>9 / 9</span></div>
+</section>
+
+<script>
+  // index.html#p3 -> chỉ hiện trang 3 (dùng khi chụp ảnh PNG từng trang)
+  const h = location.hash.slice(1);
+  if (h && document.getElementById(h)) { document.body.classList.add("one"); document.getElementById(h).classList.add("on"); }
+</script>
+</body>
+</html>
