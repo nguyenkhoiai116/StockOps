@@ -131,3 +131,15 @@ class TestVisionModelMacDinh(unittest.TestCase):
         from wms.ai import llm
         with mock.patch.dict(os.environ, {"VISION_MODEL": "", "LLM_MODEL": "deepseek/deepseek-v4.1-flash"}):
             self.assertEqual(llm.cfg()["vision_model"], "google/gemini-2.5-flash")
+
+
+class TestHanDung(unittest.TestCase):
+    def test_chuan_hoa_ngay(self):
+        from wms.features.vision import _iso_day
+        self.assertEqual(_iso_day("2026-12-04"), "2026-12-04")
+        self.assertEqual(_iso_day("04/12/2026"), "2026-12-04")
+        self.assertEqual(_iso_day("4.12.2026"), "2026-12-04")
+        self.assertEqual(_iso_day("2026/12/4"), "2026-12-04")
+        self.assertIsNone(_iso_day("31/02/2026"))
+        self.assertIsNone(_iso_day("12/2026"))
+        self.assertIsNone(_iso_day(None))

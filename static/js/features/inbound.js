@@ -309,7 +309,7 @@ async function poSaveParsed() {
 }
 
 // Modal Tạo PO 2 chế độ: Nhập tay & Upload file Excel (.xlsx) / CSV (bóc tách tự động)
-// pre: điền sẵn khi mở từ quét nhãn (CV): {pid, qty}
+// pre: điền sẵn khi mở từ quét nhãn (CV): {pid, qty, exp}
 async function poAdd(mode = "manual", pre = {}) {
   if (!prods.length) prods = await api("/products");
   const pOpts = prods.map((p) => `<option value="${p.id}"${p.id === pre.pid ? " selected" : ""}>${esc(p.sku)} · ${esc(p.name)} (${STORE[p.storage]})</option>`).join("");
@@ -326,7 +326,7 @@ async function poAdd(mode = "manual", pre = {}) {
       <label>Ngày dự kiến đến (ETA)<input name="eta" type="date" value="${d1}"></label>
       <label>Mã ASN từ NCC (để trống nếu chưa có để hệ thống nhắc ở CV1)<input name="asn_no" placeholder="vd ASN-2501"></label>
       <label>Đơn vị tính trên ASN<input name="asn_uom" value="thùng"></label>
-      <label>Hạn sử dụng dự kiến (ASN)<input name="asn_exp" type="date"></label>
+      <label>Hạn sử dụng dự kiến (ASN)<input name="asn_exp" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(pre.exp || "") ? pre.exp : ""}"></label>
       <label>Cần giữ tạm kiểm tra chất lượng (QC) trước khi bán?
         <select name="need_qc"><option value="0">Không (SKU có QC=Có trong danh mục vẫn tự bật)</option><option value="1">Có — giữ chỗ khu cách ly QC (Khu 8)</option></select></label>
       <div class="acts"><button type="button" class="btn ghost" onclick="closeModal()">Hủy</button><button class="btn">Tạo PO</button></div>
@@ -1211,7 +1211,7 @@ function poScan() {
     }
     if (can("po.create")) {
       toast(`${p.sku} chưa có PO chờ nhận — mở tạo PO mới`);
-      return poAdd("manual", { pid: p.id, qty: x.qty });
+      return poAdd("manual", { pid: p.id, qty: x.qty, exp: x.exp });
     }
     toast(`Đã nhận diện ${p.sku} — ${p.name} (không có PO đang chờ)`);
   });

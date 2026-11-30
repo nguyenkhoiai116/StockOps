@@ -53,6 +53,24 @@ def _parse_json(raw):
             return None
 
 
+def _iso_day(v):
+    """Đưa hạn dùng model đọc được về YYYY-MM-DD (ô ngày trên form chỉ nhận dạng này). Không hiểu -> None."""
+    from datetime import date
+    s = (v or "").strip()
+    m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$", s)
+    if m:
+        y, mo, d = m.groups()
+    else:
+        m = re.match(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$", s)   # kiểu Việt Nam: ngày/tháng/năm
+        if not m:
+            return None
+        d, mo, y = m.groups()
+    try:
+        return date(int(y), int(mo), int(d)).isoformat()
+    except ValueError:
+        return None
+
+
 def _clean_extracted(d):
     """Chuẩn hóa các trường OCR trả về từ LLM."""
     def opt(k):
@@ -73,7 +91,7 @@ def _clean_extracted(d):
         "barcode": opt("barcode"),
         "product_name": opt("product_name"),
         "batch_no": opt("batch_no"),
-        "exp": opt("exp"),
+        "exp": _iso_day(opt("exp")),
         "po_no": opt("po_no"),
         "qty": qty,
         "confidence": conf,
