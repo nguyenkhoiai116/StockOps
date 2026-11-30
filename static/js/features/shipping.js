@@ -465,6 +465,11 @@ function obCreateReturnModal(prefillSoId = null) {
           <label class="full">Lý do khách hàng trả hàng
             <input id="rtReason" value="${esc(hdr.reason)}" required>
           </label>
+          <fieldset class="full" style="border:0;padding:0;margin:0">
+            <legend>Hướng xử lý hàng trả</legend>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px"><input type="radio" name="rtDisposition" value="receive" checked> Nhập ngược vào kho, chờ QC</label>
+            <label style="display:inline-flex;align-items:center;gap:6px"><input type="radio" name="rtDisposition" value="dispose"> Hủy hàng</label>
+          </fieldset>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
@@ -479,7 +484,7 @@ function obCreateReturnModal(prefillSoId = null) {
             <thead>
               <tr>
                 <th style="width:36px">STT</th><th>Mặt hàng (SKU &amp; Tên quy cách)</th><th style="width:58px">ĐVT</th>
-                <th style="width:92px">SL chứng từ</th><th style="width:92px">Thực nhận</th><th style="width:136px">HSD lô trả</th>
+                <th style="width:92px">SL chứng từ</th><th style="width:92px">SL thực nhận</th><th style="width:136px">HSD lô trả</th>
                 <th style="width:90px">Đơn giá</th><th style="width:105px">Thành tiền</th><th style="width:36px"></th>
               </tr>
             </thead>
@@ -547,9 +552,10 @@ function obCreateReturnModal(prefillSoId = null) {
       e.preventDefault();
       sync();
       try {
-        const res = await api("/returns", "POST", { ...hdr, return_type: "customer_in", items: lines });
+        const disposition = document.querySelector("input[name='rtDisposition']:checked")?.value || "receive";
+        const res = await api("/returns", "POST", { ...hdr, return_type: "customer_in", disposition, items: lines });
         closeModal();
-        toast(`Đã lập ${res.pth_no} — hàng hoàn đã chuyển sang chờ Nhóm 2 kiểm QC & xếp kệ`);
+        toast(disposition === "receive" ? `Đã lập ${res.pth_no} — hàng hoàn chờ Nhóm 2 kiểm QC & xếp kệ` : `Đã lập ${res.pth_no} — hàng hoàn đã ghi nhận hủy`);
         await window.route();
         const found = (b?.returns || []).find((x) => x.id === res.id);
         if (found) openPthModal(found);
@@ -567,6 +573,24 @@ function obViewPth(rid) {
 function obPrintPth(rid) {
   const v = (b?.returns || []).find((x) => x.id === rid);
   if (v) printPthSlip(v);
+}
+
+function obDownloadTripHistory() {
+  const rows = (b?.trip_history || []).flatMap((t) => (t.orders || []).map((o) => [
+    t.trip_no, t.completed_at || t.updated_at || "", t.plate, t.route_zone, o.so_no, o.customer,
+    o.sku, o.pname || o.name, o.qty, o.status,
+  ]));
+  if (!rows.length) return toast("Chưa có chuyến hoàn tất để xuất lịch sử", false);
+  const esc = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const head = ["Chuyến xe", "Thời điểm hoàn tất", "Biển số", "Tuyến", "SO", "Khách hàng", "SKU", "Sản phẩm", "Số lượng", "Trạng thái"];
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    body{font-family:Arial;color:#172033}h1{color:#0b5cab}table{border-collapse:collapse;width:100%}th{background:#0b5cab;color:#fff;padding:8px;border:1px solid #d8e0ea}td{padding:7px;border:1px solid #d8e0ea}tr:nth-child(even){background:#f3f7fb}.num{text-align:right}
+  </style></head><body><h1>Lịch sử xuất hàng StockOps</h1><p>Ngày xuất báo cáo: ${esc(today())}</p><table><thead><tr>${head.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td class="${i === 8 ? "num" : ""}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8" }));
+  a.download = `lich-su-xuat-hang-${today()}.xls`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 async function obAuditAct(soId, action) {
@@ -748,7 +772,7 @@ function obTab(t) { tab = t; window.route(); }
 function obSelTrip(id) { selTripId = id; window.route(); }
 Object.assign(window, {
   obTab, obSelTrip, obAuditModal, obAuditAct, obPrintDocs, obOpenPxk, obPrintPxk,
-  obCreateReturnModal, obViewPth, obPrintPth,
+  obCreateReturnModal, obViewPth, obPrintPth, obDownloadTripHistory,
   obDownloadTemplate, obFillSample, obCreateSoModal, obRunParse, obSaveParsed, obSafetyTest, obScan, obDeliverModal,
 });
 
@@ -803,10 +827,11 @@ async function render() {
   [b, prods] = await Promise.all([api("/outbound/board"), api("/products")]);
   const rets = b.returns || [];
   const tabs = `<div class="tabs">
-    <button class="${tab === "m1" ? "on" : ""}" onclick="obTab('m1')">1. Đối chiếu đơn &amp; Phiếu xuất 02-VT (${b.ready_queue.length})</button>
-    <button class="${tab === "m2" ? "on" : ""}" onclick="obTab('m2')">2. Ghép chuyến &amp; xếp xe (${b.trips.length})</button>
-    <button class="${tab === "m3" ? "on" : ""}" onclick="obTab('m3')">3. Bốc hàng &amp; theo dõi giao</button>
-    <button class="${tab === "m4" ? "on" : ""}" onclick="obTab('m4')">4. Hàng khách trả · Mẫu 04-TH (${rets.length})</button>
+    <button class="${tab === "m1" ? "on" : ""}" onclick="obTab('m1')">Đối chiếu đơn &amp; Phiếu xuất 02-VT (${b.ready_queue.length})</button>
+    <button class="${tab === "m2" ? "on" : ""}" onclick="obTab('m2')">Ghép chuyến &amp; xếp xe (${b.trips.length})</button>
+    <button class="${tab === "m3" ? "on" : ""}" onclick="obTab('m3')">Bốc hàng &amp; theo dõi giao</button>
+    <button class="${tab === "m4" ? "on" : ""}" onclick="obTab('m4')">Hàng khách trả · Mẫu 04-TH (${rets.length})</button>
+    <button class="${tab === "m5" ? "on" : ""}" onclick="obTab('m5')">Lịch sử xuất hàng (${(b.trip_history || []).length})</button>
   </div>`;
 
   let content = "";
@@ -901,7 +926,7 @@ async function render() {
         </div>
         ${hbar("Quét đối chiếu lên xe (bắt buộc 100% mới mở khóa xuất cổng)", pct, pct + "%", full ? "top-v" : "warn")}
         <div class="tools" style="margin-top:10px">
-          ${t.orders.map((o) => `<button class="btn sm ghost" onclick="obScan(${t.id}, '${esc(o.so_no)}')" ${o.scanned_qty >= o.qty ? "disabled" : ""}>Quét QR ${esc(o.so_no)} (${o.scanned_qty}/${o.qty})</button>`).join("")}
+          ${t.orders.map((o) => `<button class="btn sm ghost" onclick="obScan(${t.id}, '${esc(o.so_no)}')" ${o.scanned_qty >= o.qty ? "disabled" : ""}>Quét SO ${esc(o.so_no)} (${o.scanned_qty}/${o.qty})</button>`).join("")}
           <button class="btn sm red" onclick="obScan(${t.id}, 'SO-NHAM-999')">Kiểm tra quét sai mã</button>
           ${can("so.ship") ? `<button class="btn sm ok" style="margin-left:auto" ${full ? "" : "disabled title='Khóa cứng khi chưa quét đủ 100% kiện'"} onclick="run(() => api('/outbound/trips/${t.id}/dispatch', 'POST', {}), 'Đã xác nhận xuất cổng & trừ tồn kho thật')">Xác nhận Xuất cổng</button>` : ""}
         </div></div>`;
@@ -940,7 +965,7 @@ async function render() {
       <div class="card"><h2>Hàng đang chờ ở khu xuất (theo dõi thời gian hàng lạnh nằm ngoài)</h2>${table(["Đơn", "Hàng hóa / Giá trị", "Thời gian lưu tại Khu 6", "Hành động nhanh"], stgRows)}</div>
       <div class="card"><h2>Quét mã đơn khi bốc lên xe (đơn giao sau lên trước)</h2>${scanHtml}</div>
       ${transitHtml}`;
-  } else {
+  } else if (tab === "m4") {
     const retRows = rets.map((v) => `<tr>
       <td><b>${esc(v.pth_no)}</b><small>${dmyt(v.created_at)} · ${esc(v.created_name)}</small></td>
       <td><b>${esc(v.partner_name)}</b><small>Người trả: ${esc(v.contact_person || "-")} · Gốc: ${esc(v.orig_doc_no || "-")}</small></td>
@@ -964,6 +989,16 @@ async function render() {
           ? table(["Số phiếu / Người lập", "Khách hàng & Chứng từ gốc", "Danh mục hàng hoàn & Lý do", "Tổng SL / Giá trị*", "Biểu mẫu*"], retRows)
           : `<div class="empty">Chưa có Phiếu Trả Hàng khách trả nào — bấm <b>+ Lập Phiếu Khách Trả (Mẫu 04 - TH)</b> để lập phiếu</div>`}
       </div>`;
+  } else {
+    const hist = b.trip_history || [];
+    const histRows = hist.flatMap((t) => (t.orders || []).map((o) => `<tr>
+      <td><b>${esc(t.trip_no)}</b><small>${esc(t.plate)} · ${esc(t.route_zone)}</small></td>
+      <td><b>${esc(o.so_no)}</b><small>${esc(o.customer)}</small></td>
+      <td>${esc(o.sku)} · ${esc(o.pname || o.name)}</td><td class="r">${num(o.qty)}</td><td>${soTag(o.status)}</td>
+    </tr>`)).join("");
+    content = `<div class="card"><div class="head card-head"><div><h2>Lịch sử xuất hàng</h2><p class="sub">Các chuyến đã hoàn tất được lưu để tra cứu lại, không còn nằm trong danh sách chuyến đang vận hành.</p></div>
+      <button class="btn ok" onclick="obDownloadTripHistory()">Xuất Excel</button></div>
+      ${histRows ? table(["Chuyến xe", "Đơn bán / Khách", "Hàng hóa", "Số lượng", "Trạng thái"], histRows) : `<div class="empty">Chưa có chuyến xuất hoàn tất.</div>`}</div>`;
   }
 
   return `<div class="head"><div><h1>Xuất kho & giao hàng</h1>

@@ -30,7 +30,8 @@ def api_outbound_board():
     ready_queue = [audit_so_3way(con, sid) for sid in picked_ids]
 
     # CV2 & CV3 & CV4: Danh sách chuyến xe kèm đơn hàng, sơ đồ LIFO 2D và chuỗi nhiệt độ thùng xe
-    trips_raw = rows(con, "SELECT * FROM trips ORDER BY id DESC")
+    trips_raw = rows(con, "SELECT * FROM trips WHERE status != 'completed' ORDER BY id DESC")
+    trips_history = rows(con, "SELECT * FROM trips WHERE status='completed' ORDER BY id DESC")
     trips = []
     tot_saved = 0
     trips_saved = 0
@@ -74,6 +75,24 @@ def api_outbound_board():
             **t, "driver": veh["driver"] if veh else "", "orders": t_orders, "plan": plan, "temp": temp_info,
             "cargo_val": cargo_val, "tot_qty": tot_qty, "scanned_qty": scanned,
         })
+
+    # Lịch sử chuyến đã hoàn tất: vẫn trả kèm dữ liệu để UI cho phép tra cứu/xuất Excel.
+    for idx, t in enumerate(trips_history):
+        t_orders = rows(
+            con,
+            """SELECT s.*, p.sku, p.name AS pname, p.unit, p.pack, p.storage, p.price, p.weight_kg,
+                      COALESCE(p.vol, 0.04) AS vol_m3, p.fragile
+               FROM sos s JOIN products p ON p.id=s.product_id WHERE s.trip_id=? ORDER BY s.due, s.id""",
+            (t["id"],),
+        )
+        for o in t_orders:
+            o["picks"] = rows(con, """SELECT k.qty, b.batch_no, b.exp, b.zone, b.bin
+                                      FROM picks k JOIN batches b ON b.id=k.batch_id WHERE k.so_id=?""", (o["id"],))
+        veh = next((v for v in vehicles if v["plate"] == t["plate"]), None)
+        trips_history[idx] = {**t, "driver": veh["driver"] if veh else "", "orders": t_orders,
+                              "temp": analyze_truck_temp(t), "cargo_val": sum(o["qty"] * o["price"] for o in t_orders),
+                              "tot_qty": sum(o["qty"] for o in t_orders),
+                              "scanned_qty": sum(o["scanned_qty"] for o in t_orders)}
 
     # CV5: Giám sát khu chờ xuất Staging
     staging = staging_monitor(con)
@@ -128,7 +147,7 @@ def api_outbound_board():
     con.close()
     return jsonify(
         customers=custs, vehicles=vehicles, ready_queue=ready_queue,
-        trips=trips, staging=staging, orders=all_orders,
+        trips=trips, trip_history=trips_history, staging=staging, orders=all_orders,
         returns=cust_returns,
         cost_kpi=cost_kpi, exec_kpi=exec_kpi,
     )

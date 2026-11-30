@@ -1447,8 +1447,13 @@ def create_return_voucher(con, d):
     - customer_in: Nhập lại hàng Khách hàng trả (Nợ 1561 / Có 632) -> tạo lô ở trạng thái Hold + treo chờ Nhóm 2 kiểm QC & xếp kệ.
     - supplier_out: Xuất trả lại Nhà cung cấp (Nợ 331 / Có 1561) -> xuất trừ tồn lô lỗi trong kho (nếu chọn batch_id) hoặc lập từ biên bản Dock."""
     rtype = str(d.get("return_type") or "").strip()
+    disposition = str(d.get("disposition") or "receive").strip()
     if rtype not in ("customer_in", "supplier_out"):
         raise ValueError("Loại giao dịch trả hàng không hợp lệ (customer_in / supplier_out)")
+    if disposition not in ("receive", "dispose"):
+        raise ValueError("Hướng xử lý hàng trả không hợp lệ (receive / dispose)")
+    if rtype == "supplier_out":
+        disposition = "dispose"
     partner = str(d.get("partner_name") or "").strip()
     reason = str(d.get("reason") or "").strip()
     if not partner or not reason:
@@ -1473,6 +1478,8 @@ def create_return_voucher(con, d):
             raise ValueError("Mã sản phẩm và số lượng trả phải là số nguyên") from None
         if act_q <= 0 or doc_q <= 0:
             raise ValueError(f"Số lượng ở dòng thứ {idx} phải lớn hơn 0")
+        if act_q > doc_q:
+            raise ValueError(f"Số lượng thực nhận ở dòng thứ {idx} không được vượt số lượng chứng từ")
 
         b_row = None
         if bid:
@@ -1489,7 +1496,8 @@ def create_return_voucher(con, d):
             exp_str = as_day(str(it.get("exp") or day(p["shelf"] or 120)), "Hạn sử dụng hàng khách trả")
             if exp_str <= day():
                 raise ValueError(f"Mặt hàng {p['sku']} đã hết hạn ({exp_str}), không đủ điều kiện nhận hoàn về kho")
-            check_receiving_cap(con, p["storage"], act_q)
+            if disposition == "receive":
+                check_receiving_cap(con, p["storage"], act_q)
             lot_no = str(it.get("batch_no") or "").strip() or f"HT-{p['sku'].replace('SKU-', '')}-{day().replace('-', '')[4:]}"
         else:
             if b_row:
@@ -1514,16 +1522,16 @@ def create_return_voucher(con, d):
 
     rid = con.execute(
         """INSERT INTO return_vouchers
-           (pth_no,return_type,partner_name,contact_person,contact_phone,orig_doc_no,warehouse_loc,reason,attached_docs,created_by,created_name,created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (pth_no, rtype, partner, str(d.get("contact_person") or "").strip(), str(d.get("contact_phone") or "").strip(),
+           (pth_no,return_type,disposition,partner_name,contact_person,contact_phone,orig_doc_no,warehouse_loc,reason,attached_docs,created_by,created_name,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (pth_no, rtype, disposition, partner, str(d.get("contact_person") or "").strip(), str(d.get("contact_phone") or "").strip(),
          str(d.get("orig_doc_no") or "").strip(), str(d.get("warehouse_loc") or "").strip() or def_wh,
          reason, str(d.get("attached_docs") or "").strip() or def_att, un, nm, ts),
     ).lastrowid
 
     for it in prepared:
         new_bid = it["batch_id"]
-        if rtype == "customer_in":
+        if rtype == "customer_in" and disposition == "receive":
             new_bid = con.execute(
                 "INSERT INTO batches (product_id,batch_no,exp,qty,zone,bin,q_status,received_at) VALUES (?,?,?,?,NULL,NULL,'hold',?)",
                 (it["product_id"], it["batch_no"], it["exp"], it["actual_qty"], ts),
@@ -1545,11 +1553,11 @@ def create_return_voucher(con, d):
     mod = "shipping" if rtype == "customer_in" else "inbound"
     audit(con, mod, "Lập Phiếu Trả Hàng (Mẫu 04-TH)", pth_no,
           f"{'Khách hàng trả' if rtype == 'customer_in' else 'Xuất trả NCC'} ({partner}): {len(prepared)} mã, {tot_q} thùng")
-    if rtype == "customer_in":
+    if rtype == "customer_in" and disposition == "receive":
         notify_team(con, "storage",
                     f"[Hàng hoàn khách trả · {pth_no}] Tiếp nhận {len(prepared)} mã ({tot_q} thùng) từ {partner} đang ở trạng thái "
                     "Tạm giữ QC (Hold) & chờ xếp kệ. Nhờ Nhóm 2 kiểm định QC và bố trí ô kệ.", pth_no)
-    return {"id": rid, "pth_no": pth_no, "return_type": rtype}
+    return {"id": rid, "pth_no": pth_no, "return_type": rtype, "disposition": disposition}
 
 
 def list_return_vouchers(con, rtype=None):
