@@ -1,5 +1,6 @@
 // Feature: Computer Vision - Quét ảnh nhãn/thùng hàng nhận diện mã SKU.
 import { api, can, form, toast, table, openModal, closeModal, STORE, dmy, num, esc, today } from "../core.js";
+import { dayAfter } from "../dates.js";
 
 let stream = null;      // luồng camera đang bật (nếu có)
 let history = [];       // lịch sử quét trong phiên hiện tại
@@ -117,7 +118,7 @@ function cvQuickPr() {
   if (!lastRes || !lastRes.product) return;
   const x = lastRes.extracted || {};
   const p = lastRes.product;
-  const d2 = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+  const d2 = dayAfter(2);
   form("Lập yêu cầu đặt hàng cho " + p.sku + " (chuyển Bộ phận Mua hàng)", [
     { k: "product_id", label: "Sản phẩm đề xuất mua", opts: [[p.id, p.sku + " — " + p.name]] },
     { k: "qty", label: "Số lượng đề xuất mua (thùng)", type: "number", val: x.qty || Math.max(20, p.safety || 50) },

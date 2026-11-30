@@ -3,6 +3,7 @@
 // Mục 2: KPI Chi phí + Ghép chuyến CVRP + Sơ đồ xếp tải 2D LIFO & Safety Guard + Lịch Dock X1–X4
 // Mục 3: KPI Thực thi + Giám sát Staging chống sốc nhiệt + Quét QR lên xe + ETA & Biểu đồ nhiệt độ thùng xe
 import { api, can, table, kpi, hbar, soTag, openModal, closeModal, loc, STORE, dmy, dmyt, num, vnd, esc, toast, today, me, icon, ngayThangNam, tienBangChu, openPthModal, printPthSlip } from "../core.js";
+import { dayAfter } from "../dates.js";
 
 let tab = "m1";
 let b = null;
@@ -405,9 +406,7 @@ function obCreateReturnModal(prefillSoId = null) {
   const so = prefillSoId ? (b?.orders || []).find((x) => x.id === prefillSoId) : null;
   const prodMap = Object.fromEntries((prods || []).map((p) => [p.id, p]));
   const defExp = (p) => {
-    const d = new Date();
-    d.setDate(d.getDate() + Math.max(90, p?.shelf || 180));
-    return d.toISOString().slice(0, 10);
+    return dayAfter(Math.max(90, p?.shelf || 180));
   };
   const ymd = today().replace(/-/g, "");
   let hdr = {
@@ -580,7 +579,7 @@ async function obAuditAct(soId, action) {
 }
 
 function obDownloadTemplate() {
-  const d1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const d1 = dayAfter(1);
   const csv = "\ufeff" + [
     "Khách hàng,Tên hoặc Mã sản phẩm,Số lượng,Hạn giao (YYYY-MM-DD)",
     `Siêu thị An Phú,Nước ngọt có ga 330ml,40,${d1}`,
@@ -593,7 +592,7 @@ function obDownloadTemplate() {
 }
 
 function obFillSample() {
-  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const tomorrow = dayAfter(1);
   const el = document.getElementById("rawOrd");
   if (el) {
     el.value = [
@@ -618,7 +617,7 @@ function obCreateSoModal(mode = "manual") {
       <label>Khách hàng (tự động nạp chuẩn % HSD & tuyến giao)<select name="customer">${cOpts}</select></label>
       <label>Sản phẩm<select name="product_id">${pOpts}</select></label>
       <label>Số lượng đặt (thùng)<input name="qty" type="number" min="1" value="40" required></label>
-      <label>Hạn giao cam kết (SLA)<input name="due" type="date" value="${new Date(Date.now() + 864e5).toISOString().slice(0, 10)}"></label>
+      <label>Hạn giao cam kết (SLA)<input name="due" type="date" value="${dayAfter(1)}"></label>
       <div class="acts"><button type="button" class="btn ghost" onclick="closeModal()">Hủy</button><button class="btn">Kiểm tra tồn 100% & Tạo SO</button></div>
     </form>` : `<div>
       <div class="tools" style="margin-bottom:8px">

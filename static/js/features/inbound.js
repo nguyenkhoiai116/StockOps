@@ -1,6 +1,9 @@
 // Feature: Nhập hàng (Nhóm 1 Inbound: CV1–CV4) — PO/ASN, Time-slot & Dock N1–N4, Mặt bằng/QC, Tem nhãn FEFO & Nhận kho.
 import { api, can, me, table, form, kpi, hbar, capCls, openModal, closeModal, dmy, dmyt, num, esc, STORE, toast, today, tienBangChu, ngayThangNam, openPthModal, printPthSlip } from "../core.js";
 import { openScanModal } from "./vision.js";
+import { dayAfter, addDays, mountDates } from "../dates.js";
+// Bật nút chọn ngày nhanh cho mọi ô ngày (inbound.js luôn được app.js nạp lúc khởi động)
+mountDates();
 
 let pos = [];
 let rejs = [];
@@ -221,9 +224,9 @@ function poPrint(id) {
 function inbTab(t) { tab = t; window.route(); }
 
 function poFillSample() {
-  const d1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-  const expCold = new Date(Date.now() + 28 * 864e5).toISOString().slice(0, 10);
-  const expFrz = new Date(Date.now() + 110 * 864e5).toISOString().slice(0, 10);
+  const d1 = dayAfter(1);
+  const expCold = dayAfter(28);
+  const expFrz = dayAfter(110);
   const el = document.getElementById("rawPo");
   if (el) {
     el.value = [
@@ -236,9 +239,9 @@ function poFillSample() {
 }
 
 function poDownloadTemplate() {
-  const d1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-  const exp1 = new Date(Date.now() + 28 * 864e5).toISOString().slice(0, 10);
-  const exp2 = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);
+  const d1 = dayAfter(1);
+  const exp1 = dayAfter(28);
+  const exp2 = dayAfter(180);
   const csv = "\ufeff" + [
     "Sản phẩm / Mã SKU,Số lượng,Ngày đến (YYYY-MM-DD),Mã ASN,Đơn vị tính,HSD dự kiến,Cần kiểm QC (Có/Không)",
     `Sữa tươi tiệt trùng 1L,120,${d1},ASN-2501,thùng,${exp1},Có`,
@@ -310,7 +313,7 @@ async function poSaveParsed() {
 async function poAdd(mode = "manual", pre = {}) {
   if (!prods.length) prods = await api("/products");
   const pOpts = prods.map((p) => `<option value="${p.id}"${p.id === pre.pid ? " selected" : ""}>${esc(p.sku)} · ${esc(p.name)} (${STORE[p.storage]})</option>`).join("");
-  const d1 = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const d1 = dayAfter(1);
 
   openModal(`<h2>Tạo đơn mua hàng (PO) — Nhập tay hoặc Upload Excel</h2>
     <div class="tabs" style="margin-top:8px">
@@ -491,13 +494,6 @@ const REJ_REASONS = [
   "Không có chứng từ an toàn / nhiễm mùi lạ",
 ];
 
-// Cộng thêm n ngày vào chuỗi YYYY-MM-DD (dùng làm HSD mặc định hợp lệ sau hôm nay khi ASN chưa ghi HSD)
-function addDaysIso(iso, n) {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 // Mã số Phiếu nhập kho theo chuẩn Mẫu 01-VT: PNK-YYYYMMDD-<số PO>
 function pnkNo(o) {
   const ymd = (o.eta && o.status === "received" ? o.eta : today()).replace(/-/g, "");
@@ -612,7 +608,7 @@ export function openRecvModal(o, pre = {}, initMode = "accept") {
   let curMode = initMode === "reject" ? "reject" : "accept";
   const cold = o.storage === "chilled" || o.storage === "frozen";
   const tempStd = o.tmin != null && o.tmax != null ? `${o.tmin}..${o.tmax}°C` : (o.storage === "frozen" ? "≤ -18°C" : (o.storage === "chilled" ? "2–8°C" : "15–35°C"));
-  const defExp = pre.exp || (o.asn_exp && o.asn_exp > today() ? o.asn_exp : addDaysIso(today(), o.shelf || 180));
+  const defExp = pre.exp || (o.asn_exp && o.asn_exp > today() ? o.asn_exp : addDays(today(), o.shelf || 180));
   const defBatch = pre.batch_no || o.pre_batch || o.pre_label?.batch_id || ("L-" + o.sku.replace("SKU-", ""));
   const defQty = Number(pre.qty) > 0 ? Number(pre.qty) : o.qty;
   const price = Number(o.price) || 0;

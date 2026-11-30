@@ -115,3 +115,10 @@ body.wide main { padding-block: 20px 24px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ----- Nút chọn ngày nhanh dưới mỗi ô ngày (dates.js): Hôm nay · Mai · +7 · +30 · +90 ----- */
+.dq { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dq button { padding: 1px 8px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent;
+             color: var(--text-2); font: inherit; font-size: .75rem; line-height: 18px; cursor: pointer; }
+.dq button:hover { border-color: var(--primary); color: var(--primary); }
+.dq button.on { border-color: var(--primary); background: var(--primary-bg); color: var(--primary-d); }
