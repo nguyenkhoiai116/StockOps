@@ -43,6 +43,25 @@ class CsvTest(unittest.TestCase):
         self.addCleanup(con.close)
         return con
 
+    def test_fill_catalog_on_old_db(self):
+        # DB cũ đã có dữ liệu nhưng pack_materials trống (vừa chạy migration 015) -> fill() nạp lại danh mục
+        con = self.fresh()
+        with con:
+            dbm.lock(con)
+            con.execute("DELETE FROM pack_materials")
+        with con:
+            dbm.lock(con)
+            csvdb.fill(con, self.src)
+        n = con.execute("SELECT COUNT(*) FROM pack_materials").fetchone()[0]
+        self.assertEqual(n, lines(self.src / "pack_materials.csv"))
+        # chạy lại không nạp trùng, không đè tồn đã đổi
+        with con:
+            dbm.lock(con)
+            con.execute("UPDATE pack_materials SET stock=7 WHERE code='BOX-S'")
+            csvdb.fill(con, self.src)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM pack_materials").fetchone()[0], n)
+        self.assertEqual(con.execute("SELECT stock FROM pack_materials WHERE code='BOX-S'").fetchone()[0], 7)
+
     def edit(self, name, fn):
         """Sửa 1 file CSV trong bản sao: fn nhận danh sách dòng (dòng 0 là tiêu đề)."""
         f = self.src / name

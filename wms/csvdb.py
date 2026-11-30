@@ -24,6 +24,9 @@ DATA = ROOT / "data"        # bộ dữ liệu mẫu, nạp khi reset
 BASE = "ngay_goc.txt"       # file ghi ngày gốc của bộ CSV
 # Thứ tự nạp: bảng được trỏ tới nạp trước (khu, sản phẩm trước lô; lô, đơn trước picks, txs)
 TABLES = ["zones", "products", "vehicles", "users", "customers", "pack_materials", "batches", "pos", "sos", "picks", "txs"]
+# Danh mục bắt buộc để chức năng chạy được (không phải số liệu vận hành): DB cũ nâng cấp lên mà bảng còn trống
+# thì vẫn nạp từ CSV lúc khởi động. Vd migration 015 tạo pack_materials rỗng -> bàn đóng gói không có vật tư để chọn.
+CATALOG = ["pack_materials"]
 # Cột không có trong CSV. batches.locked và sos.trip_id trỏ tới đợt kiểm kê / chuyến xe đang chạy, mà các bảng
 # vận hành (cycle_counts, transfers, trips, audit_logs, team_messages, dock_rejections) không phải dữ liệu mẫu
 HIDE = {"products": {"id"}, "users": {"id", "pw_hash"}, "customers": {"id"}, "pack_materials": {"id"},
@@ -53,6 +56,15 @@ def load(con, folder=None):
     con.execute("UPDATE sos SET pack_status='packed' WHERE status IN ('shipping','delivered') AND pack_status='waiting_pick'")
     con.execute("UPDATE picks SET picked_qty=qty WHERE picked_qty=0 AND released=0")
     check(con)
+
+
+def fill(con, folder=None):
+    """Nạp các bảng danh mục (CATALOG) còn trống từ CSV; bảng đã có dữ liệu thì giữ nguyên. Nơi gọi tự lock()."""
+    folder = Path(folder or DATA)
+    for t in CATALOG:
+        f = folder / f"{t}.csv"
+        if f.exists() and not con.execute(f"SELECT 1 FROM {t} LIMIT 1").fetchone():
+            put(con, t, f, 0)
 
 
 def base(folder):

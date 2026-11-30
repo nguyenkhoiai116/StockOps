@@ -707,7 +707,8 @@ async function render() {
           <b>Gợi ý vật tư:</b> ${curSo.storage === "chilled" || curSo.storage === "frozen" ? "Hàng lạnh — dùng thùng xốp + đá gel (ICE-BOX)." : (curSo.fragile ? "Hàng dễ vỡ — dùng thùng chống sốc (BOX-M/L)." : "Chọn thùng phù hợp tải trọng kiện hàng.")}
         </div>
         <label>Vật tư đóng gói (tự trừ tồn khi hoàn tất)
-          <select id="pkMatCode">${mats.map((m) => `<option value="${esc(m.code)}" ${m.code === recMat ? "selected" : ""}>${esc(m.code)} · ${esc(m.name)} (${esc(m.dims)}, tối đa ${m.max_kg}kg — tồn ${num(m.stock)})</option>`).join("")}</select>
+          ${mats.length ? `<select id="pkMatCode">${mats.map((m) => `<option value="${esc(m.code)}" ${m.code === recMat ? "selected" : ""} ${m.stock > 0 ? "" : "disabled"}>${esc(m.code)} · ${esc(m.name)} (${esc(m.dims)}, tối đa ${m.max_kg}kg — tồn ${num(m.stock)})</option>`).join("")}</select>`
+            : `<div class="callout bad" style="margin:4px 0 0">Chưa có danh mục vật tư đóng gói. Khởi động lại server để nạp <b>data/pack_materials.csv</b>.</div>`}
         </label>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:8px">
           <label style="margin:0">Trọng lượng sau đóng gói (kg)
@@ -723,7 +724,7 @@ async function render() {
         </div>
         <div class="tools" style="margin-top:14px;justify-content:flex-end">
           <button type="button" class="btn ghost" onclick="pkPrintA6(${curSo.id})">Xem &amp; In nhãn A6</button>
-          ${can("so.pack") ? `<button type="button" class="btn ok" ${allVerified && !packLockReason ? "" : "disabled"} onclick="pkCompletePack(${curSo.id})">Hoàn tất đóng gói</button>` : ""}
+          ${can("so.pack") ? `<button type="button" class="btn ok" ${allVerified && !packLockReason && mats.length ? "" : "disabled"} onclick="pkCompletePack(${curSo.id})">Hoàn tất đóng gói</button>` : ""}
         </div>
       </div>`;
 
