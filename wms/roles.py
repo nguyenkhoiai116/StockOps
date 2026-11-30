@@ -74,7 +74,7 @@ PERMS = {
         "POST /api/storage/counts/batch-open",
         "POST /api/storage/counts/<int:cid>/rca-preview",
         "POST /api/storage/counts/<int:cid>/submit",
-        "POST /api/storage/slob-decisions",
+        "POST /api/storage/slob-decisions", "GET /api/storage/slob-suggest/<int:bid>",
         "POST /api/storage/discrepancies/<int:did>/resolve",
     }),
     "inv.approve": ("Duyệt điều chỉnh tồn sau kiểm kê và duyệt Phiếu hủy hàng Mẫu 03-HH (Quản lý kho phê duyệt)", {"admin"}, {

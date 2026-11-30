@@ -379,6 +379,19 @@ def api_slob_decision_create():
     return run(create_slob_decision, d)
 
 
+@bp.get("/api/storage/slob-suggest/<int:bid>")
+def api_slob_suggest(bid):
+    """AI (SLOB_MODEL) gợi ý phương án xử lý lô cận date / hết hạn / lỗi. Chỉ đọc, người dùng tự xác nhận."""
+    from ..ai.slob import suggest
+    con = db()
+    try:
+        return jsonify(suggest(con, bid))
+    except ValueError as e:
+        return bad(str(e), 404)
+    finally:
+        con.close()
+
+
 @bp.post("/api/storage/slob-decisions/<int:did>/approve")
 def api_slob_decision_approve(did):
     """Quản lý kho phê duyệt (hoặc từ chối với action=reject) Phiếu Đề nghị Hủy hàng (Mẫu số 03 - HH)."""

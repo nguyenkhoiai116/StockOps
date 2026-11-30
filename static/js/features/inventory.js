@@ -461,7 +461,10 @@ function openSlobDecisionModal(batchId = null, productId = null, defAct = "") {
   if (!p) return toast("Không tìm thấy thông tin hàng hóa", false);
 
   const isExpired = expItem ? expItem.left_days < 0 : (b ? b.exp < (inv?.today || today()) : false);
-  let curAct = defAct || (b ? (isExpired ? "dispose" : "promo_push") : "promo_push");
+  const isDefect = b ? b.q_status === "quarantine" : false;   // lô cách ly = hàng lỗi / chờ hủy
+  let curAct = defAct || (b ? (isExpired || isDefect ? "dispose" : "promo_push") : "promo_push");
+  let sug = null;   // phương án AI / luật gợi ý (chỉ điền sẵn form, người dùng tự xác nhận)
+  const chans = ["Kênh tạp hóa (chuẩn ≥40% HSD)", "Đại lý / Nhà hàng HORECA (≥50% HSD)", "Chương trình khuyến mãi xả tồn nội bộ / Combo"];
   const zStat = b && b.zone ? (intel?.capacity?.zones || []).find((z) => z.code === b.zone) : null;
   const frontBins = (zStat?.free_bins_list || []).filter((x) => x.level === 1);
 
@@ -477,6 +480,14 @@ function openSlobDecisionModal(batchId = null, productId = null, defAct = "") {
         <div><small>Số lượng khả dụng</small><b>${num(avLot)} ${esc(p.unit || "thùng")}</b><small>Đơn giá vốn: ${num(p.price)} đ</small></div>
         <div><small>Tình trạng hạn dùng</small><b>${b ? dmy(b.exp) : "Theo SKU"}</b><small>${expItem ? (expItem.left_days < 0 ? `Đã quá hạn ${-expItem.left_days} ngày` : `Còn ${expItem.left_days} ngày · cần ${expItem.sellout_days}d bán`) : "Rà soát SLOB"}</small></div>
       </div>
+
+      ${b ? `<div class="callout ${sug ? (sug.action_type === "dispose" ? "bad" : "ok") : ""}" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div>${sug
+          ? `<b>${sug.source === "ai" ? "AI gợi ý" : "Gợi ý theo luật"}:</b> ${esc(sug.method)}${sug.discount_pct ? ` <span class="tag warn">-${sug.discount_pct}%</span>` : ""}
+             <small>${esc(sug.reason)}${sug.recovery ? ` · Thu hồi dự kiến ${vnd(sug.recovery)}` : ""}${sug.model ? ` · ${esc(sug.model)}` : ""}${sug.note ? ` · ${esc(sug.note)}` : ""}</small>`
+          : `Chưa chắc nên giảm giá bao nhiêu? Hỏi AI gợi ý phương án cho lô này.`}</div>
+        <button type="button" class="btn sm" id="btnSlobAi">${sug ? "Gợi ý lại" : "AI gợi ý phương án"}</button>
+      </div>` : ""}
 
       <div class="tabs" style="margin-bottom:12px">
         <button type="button" class="${curAct === "promo_push" ? "on" : ""}" id="tabSlobPromo">1. Đẩy xả FEFO / Khuyến mãi</button>
@@ -495,17 +506,17 @@ function openSlobDecisionModal(batchId = null, productId = null, defAct = "") {
             </label>
             <label>Nguyên nhân hủy (trên Mẫu 03 - HH)
               <select name="cause_tags">
-                <option value="Hết hạn sử dụng" ${isExpired ? "selected" : ""}>☑ Hết hạn sử dụng</option>
+                <option value="Hết hạn sử dụng" ${isExpired && !isDefect ? "selected" : ""}>☑ Hết hạn sử dụng</option>
                 <option value="Hư hỏng / Bể vỡ">☑ Hư hỏng / Bể vỡ bao bì</option>
                 <option value="Hết hạn sử dụng, Hư hỏng / Bể vỡ">☑ Hết hạn sử dụng &amp; Hư hỏng / Bể vỡ</option>
-                <option value="Lỗi sản xuất / Biến chất bảo quản">☑ Lỗi sản xuất / Biến chất bảo quản</option>
+                <option value="Lỗi sản xuất / Biến chất bảo quản" ${isDefect && !isExpired ? "selected" : ""}>☑ Lỗi sản xuất / Biến chất bảo quản</option>
               </select>
             </label>
             <label class="full">Phương thức tiêu hủy đề xuất
               <input name="method" value="Bàn giao đơn vị xử lý rác thải công nghiệp &amp; thực phẩm theo quy định môi trường" required>
             </label>
             <label class="full">Diễn giải lý do chi tiết trên Phiếu Hủy Hàng
-              <input name="reason" value="${isExpired ? `Hàng quá hạn lưu hành FEFO (${dmy(b.exp)}), không đủ tiêu chuẩn xuất bán` : "Hàng hư hỏng/cận hạn không còn khả năng tiêu thụ an toàn"}" required>
+              <input name="reason" value="${isDefect && !isExpired ? "Lô lỗi đã cách ly QC, không đủ điều kiện xuất bán — hủy toàn bộ lô" : isExpired ? `Hàng quá hạn lưu hành FEFO (${dmy(b.exp)}), không đủ tiêu chuẩn xuất bán` : "Hàng hư hỏng/cận hạn không còn khả năng tiêu thụ an toàn"}" required>
             </label>
           </div>` : (curAct === "re_slot_front" ? `
           <div class="form-grid">
@@ -524,17 +535,18 @@ function openSlobDecisionModal(batchId = null, productId = null, defAct = "") {
               <input name="qty" type="number" min="1" value="${Math.max(1, avLot)}" required>
             </label>
             <label>Mức chiết khấu khuyến mãi đề xuất (%)
-              <input name="discount_pct" type="number" min="0" max="80" value="25" required>
+              <input name="discount_pct" type="number" min="0" max="80" value="${sug && sug.action_type === "promo_push" ? sug.discount_pct : 25}" required>
             </label>
             <label class="full">Kênh tiêu thụ mục tiêu phù hợp chuẩn % HSD
               <select name="target_channel">
-                <option value="Kênh tạp hóa (chuẩn ≥40% HSD)">Ưu tiên Kênh Tạp hóa nhỏ (chấp nhận ≥ 40% vòng đời HSD)</option>
-                <option value="Đại lý / Nhà hàng HORECA (≥50% HSD)">Đẩy kênh Đại lý / Nhà hàng HORECA (≥ 50% vòng đời HSD)</option>
-                <option value="Chương trình khuyến mãi xả tồn nội bộ / Combo">Đề xuất Kinh doanh mở gói Combo / Xả tồn nhanh</option>
+                ${sug && sug.channel && !chans.includes(sug.channel) ? `<option value="${esc(sug.channel)}" selected>${esc(sug.channel)} (gợi ý)</option>` : ""}
+                <option value="Kênh tạp hóa (chuẩn ≥40% HSD)" ${sug?.channel === chans[0] ? "selected" : ""}>Ưu tiên Kênh Tạp hóa nhỏ (chấp nhận ≥ 40% vòng đời HSD)</option>
+                <option value="Đại lý / Nhà hàng HORECA (≥50% HSD)" ${sug?.channel === chans[1] ? "selected" : ""}>Đẩy kênh Đại lý / Nhà hàng HORECA (≥ 50% vòng đời HSD)</option>
+                <option value="Chương trình khuyến mãi xả tồn nội bộ / Combo" ${sug?.channel === chans[2] ? "selected" : ""}>Đề xuất Kinh doanh mở gói Combo / Xả tồn nhanh</option>
               </select>
             </label>
             <label class="full">Nội dung chỉ đạo phối hợp gửi Bộ phận Soạn hàng, Xuất kho &amp; Kinh doanh
-              <input name="reason" value="Ưu tiên phân bổ xuất FEFO trước khi chạm ngưỡng hết hạn, tối ưu giá trị thu hồi ròng" required>
+              <input name="reason" value="${sug && sug.action_type === "promo_push" ? esc(`${sug.method} — ${sug.reason}`) : "Ưu tiên phân bổ xuất FEFO trước khi chạm ngưỡng hết hạn, tối ưu giá trị thu hồi ròng"}" required>
             </label>
           </div>`)}
         <div class="acts">
@@ -547,6 +559,14 @@ function openSlobDecisionModal(batchId = null, productId = null, defAct = "") {
     document.getElementById("tabSlobPromo").onclick = () => { curAct = "promo_push"; renderModal(); };
     if (document.getElementById("tabSlobDispose")) document.getElementById("tabSlobDispose").onclick = () => { curAct = "dispose"; renderModal(); };
     if (document.getElementById("tabSlobFront")) document.getElementById("tabSlobFront").onclick = () => { curAct = "re_slot_front"; renderModal(); };
+    if (document.getElementById("btnSlobAi")) document.getElementById("btnSlobAi").onclick = async (e) => {
+      e.target.disabled = true; e.target.textContent = "Đang hỏi AI...";
+      try {
+        sug = await api(`/storage/slob-suggest/${b.id}`);
+        if (sug.action_type === "dispose" || (sug.action_type === "re_slot_front" && b.zone) || sug.action_type === "promo_push") curAct = sug.action_type;
+        renderModal();
+      } catch (err) { toast(err.message, false); e.target.disabled = false; e.target.textContent = "AI gợi ý phương án"; }
+    };
 
     document.getElementById("slobDecForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -2100,14 +2120,14 @@ async function render() {
       const [qlb, qcls] = QC_TAG[e.q_status] || [e.q_status, ""];
       const decBtns = can("inv.adjust")
         ? `<div class="tools" style="justify-content:flex-end">
-            <button class="btn sm ${e.left_days < 0 ? "red" : ""}" onclick="openSlobDecisionModal(${e.batch_id}, ${e.product_id}, '${e.left_days < 0 ? "dispose" : "promo_push"}')">${e.left_days < 0 ? "Lập phiếu hủy" : "Xử lý lô"}</button>
+            ${e.pending_disp ? `<span class="tag warn">Chờ duyệt hủy</span>` : `<button class="btn sm ${e.plan.action_type === "dispose" ? "red" : ""}" onclick="openSlobDecisionModal(${e.batch_id}, ${e.product_id}, '${e.plan.action_type}')">${e.plan.action_type === "dispose" ? "Lập phiếu hủy" : "Xử lý lô"}</button>`}
           </div>`
         : "-";
       return `<tr><td><b>${esc(e.sku)}</b> · ${esc(e.batch_no)} <span class="tag ${qcls}">${qlb}</span><small>${esc(e.name)} · ${esc(e.loc)}</small></td>
         <td class="r">${num(e.qty)}<small>${vnd(e.lot_val)}</small></td>
         <td>${dmy(e.exp)}<small>${e.left_days < 0 ? `<b style="color:var(--bad)">Quá hạn ${-e.left_days} ngày</b>` : `Còn ${e.left_days} ngày (${e.shelf_pct}%)`}</small></td>
         <td class="r"><span class="tag bad">Cần ${e.sellout_days} ngày bán</span></td>
-        <td>${esc(e.action)}<small>Thu hồi dự kiến: ${vnd(e.net_promo)}</small></td>
+        <td>${e.defect ? `<span class="tag bad">Lô lỗi</span> ` : ""}${e.plan.discount_pct ? `<span class="tag warn">-${e.plan.discount_pct}%</span> ` : ""}${esc(e.action)}<small>${e.plan.action_type === "dispose" ? "Hủy xong lô biến mất khỏi sơ đồ kho" : `Thu hồi dự kiến: ${vnd(e.net_promo)}`}</small></td>
         <td class="r">${decBtns}</td></tr>`;
     }).join("");
 

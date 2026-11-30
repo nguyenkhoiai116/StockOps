@@ -638,6 +638,34 @@ def picking_route_suggest(con):
 
 
 # ---------- CV5: Hàng chậm luân chuyển (SLOB), FSN, ABC-XYZ, Expiry Risk & Tồn dư thừa ----------
+# Bậc giảm giá theo % vòng đời còn lại: (ngưỡng %, giảm %, kênh, cách làm). Dùng khi không gọi được AI.
+TIERS = (
+    (50, 0, "Kênh hiện tại", "Ưu tiên xuất FEFO, chưa cần giảm giá"),
+    (25, 15, "Kênh tạp hóa (chuẩn ≥40% HSD)", "Giảm 15% qua kênh tạp hóa, ưu tiên xuất FEFO"),
+    (10, 30, "Chương trình khuyến mãi xả tồn nội bộ / Combo", "Giảm 30% hoặc ghép combo với hàng bán chạy"),
+    (0, 50, "Chương trình khuyến mãi xả tồn nội bộ / Combo", "Giảm sâu 50% bán nhanh trong ngày, hoặc tặng/từ thiện"),
+)
+
+
+def rule_plan(left, pct, defect, lot_val, sellout=0):
+    """Phương án xử lý theo luật (dự phòng khi AI tắt/lỗi). Trả về dict giống kết quả AI."""
+    if defect or left < 0:
+        why = "Lô lỗi / cách ly QC" if defect and left >= 0 else f"Đã quá hạn {-left} ngày"
+        return {"action_type": "dispose", "discount_pct": 0, "channel": "", "recovery": 0,
+                "method": "Hủy toàn bộ lô (Mẫu 03-HH), cách ly ngay để chặn xuất nhầm",
+                "reason": f"{why}, không đủ điều kiện bán", "source": "rule"}
+    for lim, disc, chan, how in TIERS:
+        if pct > lim or lim == 0:
+            break
+    # Không kịp bán hết trước hạn dù đang ở bậc nhẹ -> nâng 1 bậc giảm giá
+    if sellout > left and disc < 50:
+        disc = min(50, disc + 15)
+        how = f"Giảm {disc}% (bán hết cần {sellout} ngày > còn {left} ngày), đẩy kênh tạp hóa/combo"
+    rec = int(lot_val * (100 - disc) / 100)
+    return {"action_type": "promo_push", "discount_pct": disc, "channel": chan, "recovery": rec,
+            "method": how, "reason": f"Còn {left} ngày ({pct}% vòng đời)", "source": "rule"}
+
+
 def slob_analysis(con, params=None):
     """Phân tích FSN, ABC-XYZ, DIO, nguy cơ hết hạn trước khi bán hết và gợi ý phương án để Nhóm 2 ra quyết định xử lý."""
     cfg = params if isinstance(params, dict) else {}
@@ -658,6 +686,10 @@ def slob_analysis(con, params=None):
         by_sku[b["product_id"]].append(b)
 
     sku_rows, expiry_risks = [], []
+    # Lô đã có phiếu hủy chờ duyệt -> không gợi ý lập phiếu lần nữa
+    pend = {r["batch_id"] for r in rows(con, """SELECT i.batch_id FROM slob_decision_items i
+                                                 JOIN slob_decisions d ON d.id=i.dec_id
+                                                 WHERE d.status='pending' AND i.batch_id IS NOT NULL""")}
     for pid, r in rep.items():
         d_day = max(0.5, r["forecast_day"])
         av = r["av"]
@@ -682,11 +714,14 @@ def slob_analysis(con, params=None):
             if b["q_status"] == "ok":
                 cum += max(0, b["qty"] - b["reserved"])
             sellout_days = round(max(b["qty"], cum) / d_day, 1)
-            at_risk = left < 0 or sellout_days > max(0, left - exp_buf)
+            defect = b["q_status"] == "quarantine"   # lô cách ly = hàng lỗi / chờ hủy
+            at_risk = left < 0 or defect or sellout_days > max(0, left - exp_buf)
             if at_risk:
                 high_exp_risk = True
                 lot_val = b["qty"] * price
-                net_promo = int(lot_val * promo_rec) if left >= 0 else 0
+                pct = shelf_pct(b["exp"], b["shelf_days"])
+                plan = rule_plan(left, pct, defect, lot_val, sellout_days)
+                net_promo = plan["recovery"]
                 expiry_risks.append({
                     "batch_id": b["id"], "product_id": pid, "sku": b["sku"], "name": b["name"],
                     "batch_no": b["batch_no"], "zone": b["zone"], "bin": b["bin"],
@@ -694,9 +729,8 @@ def slob_analysis(con, params=None):
                     "qty": b["qty"], "reserved": b["reserved"], "av_qty": max(0, b["qty"] - b["reserved"]),
                     "q_status": b["q_status"], "exp": b["exp"], "price": price,
                     "left_days": left, "sellout_days": sellout_days,
-                    "shelf_pct": shelf_pct(b["exp"], b["shelf_days"]),
-                    "lot_val": lot_val, "net_promo": net_promo,
-                    "action": "Đề nghị hủy lô (Mẫu 03-HH) & Cách ly QC" if left < 0 else "Ưu tiên đẩy kênh tạp hóa / khuyến mãi xả FEFO",
+                    "shelf_pct": pct, "defect": defect, "pending_disp": b["id"] in pend,
+                    "lot_val": lot_val, "net_promo": net_promo, "plan": plan, "action": plan["method"],
                 })
 
         is_slob = fsn != "Fast (Nhanh)" or excess > 0 or high_exp_risk
