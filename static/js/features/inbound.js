@@ -1538,6 +1538,31 @@ function wsAiPanel(analysis, recommendations, aiError, visiblePos) {
   return `<section class="ws-ai-strip"><div class="ws-ai-head"><div><span class="eyebrow">Phân tích nhập kho</span><h2>Cảnh báo & dự báo Inbound</h2><p>${analysis.stats.total} PO · ${findings.length} cảnh báo · cập nhật ${esc(analysis.generated_at)}</p></div><button class="btn sm ghost" onclick="inbRefreshKvis()">Kiểm tra lại</button></div><div class="ws-ai-kpis"><span>Thiếu ASN <b>${analysis.stats.missing_asn}</b></span><span>Thiếu HSD <b>${analysis.stats.missing_expiry}</b></span><span>Chưa xếp Dock <b>${analysis.stats.unscheduled_dock}</b></span><span>Đề xuất mở <b>${recommendations.length}</b></span></div><div class="ws-ai-grid"><div><h3>Cảnh báo cần xử lý</h3>${findingRows || `<p class="sub">Không có cảnh báo nào.</p>`}</div><div><h3>Đề xuất từ Kvis</h3>${recRows || `<p class="sub">Chưa có đề xuất cần xử lý.</p>`}</div></div></section>`;
 }
 
+// Phiếu YCMH Quản lý kho đã duyệt, chờ Nhập hàng đặt hàng (mỗi dòng hàng -> 1 PO chờ nhận)
+let prsToOrder = [];
+function prOrderPanel() {
+  if (!prsToOrder.length) return "";
+  return `<div class="card" style="margin-bottom:16px"><div class="head card-head"><div>
+      <h2>YCMH đã duyệt — chờ đặt hàng (${prsToOrder.length})</h2>
+      <p class="sub">Phiếu yêu cầu đặt hàng từ Tồn kho đã được Quản lý kho ký duyệt. Bấm Đặt hàng để lập PO chờ nhận.</p></div></div>
+    ${table(["Số phiếu", "Mặt hàng", "Cần về", "Duyệt bởi", ""], prsToOrder.map((r) => `<tr>
+      <td><b>${esc(r.req_no)}</b>${r.priority === "urgent" ? ` <span class="tag bad">Khẩn</span>` : ""}<small>Lập: ${esc(r.created_name)}</small></td>
+      <td>${r.items.map((it) => `${esc(it.sku)} · ${esc(it.product_name)} — <b>${num(it.qty)}</b> ${esc(it.unit || "thùng")}`).join("<br>")}</td>
+      <td>${dmy(r.needed_date)}</td>
+      <td>${esc(r.approved_name || "-")}<small>${r.approved_at ? dmyt(r.approved_at) : ""}</small></td>
+      <td class="r">${can("po.create") ? `<button class="btn sm ok" onclick="prOrder(${r.id})">Đặt hàng</button>` : ""}</td></tr>`).join(""))}</div>`;
+}
+function prOrder(id) {
+  const r = prsToOrder.find((x) => x.id === id);
+  if (!r) return;
+  form(`Đặt hàng từ ${esc(r.req_no)} (${r.items.length} PO)`, [
+    { k: "eta", label: "Ngày dự kiến hàng về", type: "date", val: r.needed_date },
+  ], async (v) => {
+    const res = await api(`/inbound/purchase-requests/${id}/order`, "POST", v);
+    toast(`Đã lập ${res.po_nos.join(", ")}`);
+  }, "Đặt hàng");
+}
+
 async function render() {
   const [q, posResult, rejsResult, aiRes, recRes, supRetRes] = await Promise.allSettled([
     api("/inbound/workstation/queue"), api("/pos"), api("/pos/rejections"),
@@ -1545,6 +1570,7 @@ async function render() {
     can("ret.manage") ? api("/returns?type=supplier_out") : Promise.resolve([]),
   ]);
   if (q.status === "rejected") throw q.reason;
+  prsToOrder = await api("/inbound/purchase-requests").then((x) => x.items || []).catch(() => []);
   workstationQueue = q.value.items || [];
   pos = posResult.status === "fulfilled" ? posResult.value : [];
   rejs = rejsResult.status === "fulfilled" ? rejsResult.value : [];
@@ -1553,7 +1579,7 @@ async function render() {
   const recommendations = recRes.status === "fulfilled" ? recRes.value.items || [] : [];
   const aiError = aiRes.status === "rejected" ? aiRes.reason?.message : recRes.status === "rejected" ? recRes.reason?.message : "";
   const selected = wsSelectedId();
-  if (!selected) return `<div class="card empty">Chưa có PO Inbound.</div>`;
+  if (!selected) return `${prOrderPanel()}<div class="card empty">Chưa có PO Inbound.</div>`;
   // Reload the selected PO on each render so business actions (for example
   // validating CV1) immediately refresh the server-owned active task.
   await wsLoad(selected);
@@ -1589,7 +1615,7 @@ async function render() {
     ${kvisMode === "compact" ? `<div class="ws-kvis-compact-summary"><h3>Tóm tắt</h3><p>${esc(wsKvisSummary(o.id))}</p><small>${kvisHistory.length ? `${Math.ceil(kvisHistory.length / 2)} lượt trao đổi cho đơn này` : "Chưa có trao đổi"}</small></div><button class="btn ghost ws-kvis-expand" onclick="wsToggleKvis()">Expand Conversation</button>`
       : `<div id="wsKvisMessages" class="ws-kvis-messages" aria-live="polite">${wsKvisMessagesHtml(kvisHistory)}</div><div class="ws-kvis-composer"><textarea id="wsKvisQuestion" rows="3" maxlength="1000" placeholder="Hỏi về PO, ASN, lịch Dock hoặc tiếp nhận…"></textarea><div class="ws-kvis-composer-actions"><small>${esc(o.po_no)}</small><button class="btn sm" onclick="wsAskKvis()">Gửi</button><button class="btn sm ghost" onclick="wsToggleKvis()">Thu gọn</button></div></div>`}
   </aside>`;
-  return `${wsAiPanel(analysis, recommendations, aiError, pos)}<div class="inbound-workstation ${kvisMode === "expanded" ? "ws-layout-kvis-expanded" : "ws-layout-kvis-compact"}">
+  return `${prOrderPanel()}${wsAiPanel(analysis, recommendations, aiError, pos)}<div class="inbound-workstation ${kvisMode === "expanded" ? "ws-layout-kvis-expanded" : "ws-layout-kvis-compact"}">
     <aside class="ws-queue"><div class="ws-panel-title"><div><h2>Danh sách PO</h2><p>${workstationQueue.length} đơn mua hàng</p></div><span class="ws-live-dot">Trực tiếp</span></div>
       <input class="ws-search" placeholder="Tìm PO, NCC, SKU…" oninput="wsFilterQueue()"><select id="wsQueueFilter" class="ws-search" onchange="wsFilterQueue()"><option value="all">Tất cả trạng thái</option><option value="khẩn">Ưu tiên khẩn</option><option value="đang mở">Đang xử lý</option><option value="tạm dừng">Đang tạm dừng</option><option value="mới">Chưa mở</option></select>
       <div class="ws-queue-list">${queueHtml}</div></aside>
@@ -1624,6 +1650,6 @@ async function render() {
   </div>`;
 }
 
-Object.assign(window, { inbTab, inbGoNext, inbRefreshKvis, inbRecDecision, inbAskKvis, wsChoose, wsDraftInput, wsFilterQueue, wsAskKvis, wsToggleKvis, wsRewind, poScan, poAdd, poFillSample, poDownloadTemplate, poRunParse, poSaveParsed, poAsnEdit, poPickOpt, poScheduleModal, poArrive, poRecv, poRejectModal, poPrint, poPrintSlip, poPrintReject, poOpenRejectPth, poCreateSupReturnModal, poViewSupPth, poPrintSupPth, poExport });
+Object.assign(window, { prOrder, inbTab, inbGoNext, inbRefreshKvis, inbRecDecision, inbAskKvis, wsChoose, wsDraftInput, wsFilterQueue, wsAskKvis, wsToggleKvis, wsRewind, poScan, poAdd, poFillSample, poDownloadTemplate, poRunParse, poSaveParsed, poAsnEdit, poPickOpt, poScheduleModal, poArrive, poRecv, poRejectModal, poPrint, poPrintSlip, poPrintReject, poOpenRejectPth, poCreateSupReturnModal, poViewSupPth, poPrintSupPth, poExport });
 
 export const page = { perm: ["po.view"], id: "inb", name: "Nhập hàng", desc: "Chứng từ, lịch xe, nhận lô", icon: "inb", render, wide: true, after: () => { wsRenderKvisMessages(); } };

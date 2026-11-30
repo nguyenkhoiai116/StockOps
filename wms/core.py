@@ -887,6 +887,8 @@ def create_purchase_request(con, items, needed_date="", priority="auto", reason=
         notify_team(con, "admin",
                     f"[Chờ duyệt YCMH · {req_no}] {nm} (Lưu kho) vừa lập Phiếu Yêu cầu Đặt hàng gồm {len(prepared)} mã ({tot_qty} thùng) "
                     "gửi Bộ phận Mua hàng. Nhờ Quản lý kho kiểm tra và phê duyệt.", req_no)
+    else:
+        pr_to_inbound(con, req_no, nm)   # Quản lý kho lập = duyệt luôn -> báo Nhập hàng
     return {"id": rid, "req_no": req_no, "status": st}
 
 
@@ -909,7 +911,41 @@ def approve_purchase_request(con, rid, reject=False, note=""):
                 f"[{'Từ chối' if reject else 'Đã duyệt'} · {pr['req_no']}] Quản lý kho ({nm}) đã "
                 f"{'từ chối' if reject else 'ký duyệt'} phiếu yêu cầu đặt hàng"
                 f"{' — sẵn sàng in bàn giao Bộ phận Mua hàng.' if not reject else '.'}", pr["req_no"])
+    if not reject:
+        pr_to_inbound(con, pr["req_no"], nm)
     return {"req_no": pr["req_no"], "status": new_st}
+
+
+def pr_to_inbound(con, req_no, nm):
+    """Báo kênh Nhập hàng: có phiếu YCMH đã duyệt chờ đặt hàng (lập PO chờ nhận)."""
+    notify_team(con, "inbound",
+                f"[Chờ đặt hàng · {req_no}] Quản lý kho ({nm}) đã duyệt phiếu yêu cầu đặt hàng. "
+                "Nhập hàng vào khung «YCMH đã duyệt — chờ đặt hàng» bấm Đặt hàng để lập PO chờ nhận.", req_no)
+
+
+def order_purchase_request(con, rid, eta=""):
+    """Nhập hàng (thay Bộ phận Mua hàng) lập PO chờ nhận từ phiếu YCMH ĐÃ DUYỆT: mỗi dòng hàng -> 1 PO.
+    Chỉ chạy khi có người bấm nút; phiếu chưa duyệt / bị từ chối / đã đặt thì chặn."""
+    pr = con.execute("SELECT * FROM purchase_requests WHERE id=?", (rid,)).fetchone()
+    if not pr:
+        raise ValueError("Phiếu yêu cầu đặt hàng không tồn tại")
+    if pr["status"] != "approved":
+        raise ValueError(f"Phiếu {pr['req_no']} chưa được Quản lý kho duyệt — chưa đặt hàng được")
+    if pr["ordered_at"]:
+        raise ValueError(f"Phiếu {pr['req_no']} đã đặt hàng rồi ({pr['po_nos']})")
+    its = con.execute("SELECT product_id, qty FROM purchase_request_items WHERE req_id=? ORDER BY id", (rid,)).fetchall()
+    if not its:
+        raise ValueError(f"Phiếu {pr['req_no']} không có mặt hàng nào")
+    eta = eta or pr["needed_date"]
+    nos = [create_po(con, it["product_id"], it["qty"], eta) for it in its]
+    _, nm, _ = actor()
+    po_nos = ", ".join(nos)
+    con.execute("UPDATE purchase_requests SET ordered_at=?, ordered_name=?, po_nos=? WHERE id=?",
+                (now_iso(), nm, po_nos, rid))
+    audit(con, "inbound", "Đặt hàng từ phiếu YCMH (lập PO chờ nhận)", pr["req_no"], f"{len(nos)} PO: {po_nos}, ngày về {eta}")
+    notify_team(con, "storage", f"[Đã đặt hàng · {pr['req_no']}] {nm} (Nhập hàng) đã lập {po_nos}, dự kiến về {eta}.",
+                pr["req_no"])
+    return {"req_no": pr["req_no"], "po_nos": nos, "eta": eta}
 
 
 def list_purchase_requests(con):

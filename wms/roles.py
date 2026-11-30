@@ -30,12 +30,12 @@ PERMS = {
     "sku.edit": ("Thêm, xóa SKU", {"admin"}, {"POST /api/products", "DELETE /api/products/<int:pid>"}),
     "po.view": ("Xem đơn mua (PO), kế hoạch nhập, hồ sơ đối chiếu lệch và biên bản từ chối tại Dock", {"admin", "inbound", "storage"}, {
         "GET /api/pos", "GET /api/pos/rejections", "GET /api/ai/inbound/analysis", "GET /api/inbound/workstation/queue",
-        "GET /api/inbound/workstation/orders/<int:po_id>",
+        "GET /api/inbound/workstation/orders/<int:po_id>", "GET /api/inbound/purchase-requests",
         "GET /api/ai/health", "GET /api/ai/recommendations", "GET /api/ai/recommendations/<int:rec_id>",
         "POST /api/ai/recommendations/refresh", "POST /api/ai/assistant",
     }),
     "po.create": ("Tiếp nhận lịch đơn mua (PO) từ Bộ phận Mua hàng & tải file Excel/CSV PO", {"admin", "inbound"}, {
-        "POST /api/pos", "POST /api/pos/parse",
+        "POST /api/pos", "POST /api/pos/parse", "POST /api/inbound/purchase-requests/<int:rid>/order",
     }),
     "po.receive": ("Lập kế hoạch ASN/Dock, cấp thẻ cổng, đối chiếu chuẩn PO, nhận hàng tại Dock và từ chối tại Dock", {"admin", "inbound"}, {
         "POST /api/pos/<int:po_id>/asn",

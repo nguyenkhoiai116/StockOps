@@ -9,7 +9,7 @@ from datetime import timedelta
 from flask import Blueprint, g, jsonify, request
 
 from ..core import (audit, create_po, do_receive, do_reject_po, list_po_discrepancies, notify_team, open_po, po_flag,
-                    reconcile_po_delivery, run, zone_bins, zone_used)
+                    order_purchase_request, reconcile_po_delivery, run, zone_bins, zone_used)
 from ..db import as_day, as_int, bad, body, day, db, lock, now, rows, text
 from ..storage_ai import slotting_recommend
 from ..xlsx import excel_date_to_iso, extract_text_from_upload
@@ -613,6 +613,27 @@ def api_po_add():
     asn["need_qc"] = d.get("need_qc") in (True, 1, "1", "true", "on")
     # run() khóa trước khi đếm số PO, nên 2 PO tạo cùng lúc không trùng số; luật nằm ở core.create_po
     return run(lambda con: {"po_no": create_po(con, pid, qty, text(d.get("eta")) or day(1), asn)})
+
+
+@bp.get("/api/inbound/purchase-requests")
+def api_pr_to_order():
+    """Phiếu YCMH Quản lý kho đã duyệt nhưng chưa đặt hàng (kèm dòng hàng) — Nhập hàng lập PO từ đây."""
+    con = db()
+    try:
+        prs = rows(con, """SELECT id, req_no, priority, needed_date, reason, note, created_name, approved_name, approved_at
+                           FROM purchase_requests WHERE status='approved' AND ordered_at IS NULL ORDER BY id""")
+        for r in prs:
+            r["items"] = rows(con, """SELECT product_id, sku, product_name, unit, supplier, qty
+                                      FROM purchase_request_items WHERE req_id=? ORDER BY id""", (r["id"],))
+        return jsonify(items=prs)
+    finally:
+        con.close()
+
+
+@bp.post("/api/inbound/purchase-requests/<int:rid>/order")
+def api_pr_order(rid):
+    """Đặt hàng từ phiếu YCMH đã duyệt: mỗi dòng hàng -> 1 PO chờ nhận. Body: {eta?} (mặc định = ngày cần hàng)."""
+    return run(order_purchase_request, rid, text(body().get("eta")))
 
 
 @bp.post("/api/pos/parse")
